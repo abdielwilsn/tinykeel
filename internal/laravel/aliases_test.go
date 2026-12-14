@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 func aliasSite(https bool) store.Site {
@@ -54,7 +54,7 @@ func TestAliasesConfig(t *testing.T) {
 // moved to 443 and a new redirect block on port 80.
 const certbotConfig = `server {
     server_name app.example.com;
-    root /home/skiff/app.example.com/current/public;
+    root /home/tinykeel/app.example.com/current/public;
 
     location / {
         try_files $uri $uri/ /index.php?$query_string;
@@ -174,8 +174,8 @@ func TestDaemonUnits(t *testing.T) {
 	}
 	s := rec.scripts[0]
 	for _, want := range []string{
-		"skiff-app.example.com-daemon-", "$P$N@.service", "COUNT=2", "exec php artisan horizon",
-		"ExecStart=/usr/local/lib/skiff/app.example.com-daemon-horizon.sh", "User=skiff", "/opt/skiff/php/8.4",
+		"tinykeel-app.example.com-daemon-", "$P$N@.service", "COUNT=2", "exec php artisan horizon",
+		"ExecStart=/usr/local/lib/tinykeel/app.example.com-daemon-horizon.sh", "User=tinykeel", "/opt/tinykeel/php/8.4",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("daemon script lacks %q", want)
@@ -189,7 +189,7 @@ func TestDaemonUnits(t *testing.T) {
 	if err := (&Deployer{Exec: rec}).ApplyDaemons(context.Background(), &bytes.Buffer{}, site); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(rec.scripts[0], "ExecStart=/usr/local/bin/skiff env-exec $SITE/shared/.env /usr/local/lib/skiff/") {
+	if !strings.Contains(rec.scripts[0], "ExecStart=/usr/local/bin/tinykeel env-exec $SITE/shared/.env /usr/local/lib/tinykeel/") {
 		t.Error("Node daemons should get the site's .env")
 	}
 	for _, bad := range []store.Daemon{{Name: "Bad Name", Command: "x", Processes: 1}, {Name: "ok", Command: "a\nb", Processes: 1}, {Name: "ok", Command: "x", Processes: 0}, {Name: "ok", Command: "x", Processes: 11}} {
@@ -226,7 +226,7 @@ func TestMaintenance(t *testing.T) {
 		t.Error("unsafe secret accepted")
 	}
 	block := maintenanceBlock("abcdef0123456789abcdef01")
-	for _, want := range []string{"return 503;", "location = /abcdef0123456789abcdef01", "error_page 503 @skiff_maintenance;", "acme-challenge"} {
+	for _, want := range []string{"return 503;", "location = /abcdef0123456789abcdef01", "error_page 503 @tinykeel_maintenance;", "acme-challenge"} {
 		if !strings.Contains(block, want) {
 			t.Errorf("Nginx block lacks %q", want)
 		}

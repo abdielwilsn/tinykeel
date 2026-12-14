@@ -15,7 +15,7 @@ import (
 // its own certificate, that connection is refused and visitors get
 // Cloudflare's error 525. And Let's Encrypt's check goes through Cloudflare
 // too, which fails if Cloudflare redirects it to HTTPS ("Always Use HTTPS").
-// Skiff can't see the Cloudflare settings, but it can tell the domain is
+// TinyKeel can't see the Cloudflare settings, but it can tell the domain is
 // proxied and say what to do.
 
 // cloudflareRanges are Cloudflare's published addresses

@@ -11,16 +11,16 @@ import (
 	"strconv"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
 )
 
 // Server security, from the Security page:
 //
 //   - Firewall: ufw, denying incoming connections except SSH (every port
 //     sshd listens on, plus 22, so a change can never lock you out), HTTP,
-//     HTTPS, the panel's port and any extra ports you list. Skiff's rules
-//     carry the comment "skiff" and are replaced as a set; rules you added
+//     HTTPS, the panel's port and any extra ports you list. TinyKeel's rules
+//     carry the comment "tinykeel" and are replaced as a set; rules you added
 //     yourself are left alone.
 //   - Brute-force protection: fail2ban, banning an address for an hour after
 //     5 failed SSH logins or 5 failed panel logins within 10 minutes.
@@ -158,7 +158,7 @@ func ParsePorts(s string) ([]string, error) {
 	return out, nil
 }
 
-// EnableFirewall turns on ufw with Skiff's rules: SSH always, HTTP and
+// EnableFirewall turns on ufw with TinyKeel's rules: SSH always, HTTP and
 // HTTPS, the panel's port when panelPort isn't 0, and extra ports.
 func (d *Deployer) EnableFirewall(ctx context.Context, w io.Writer, panelPort int, extra []string) error {
 	for _, p := range extra {
@@ -168,15 +168,15 @@ func (d *Deployer) EnableFirewall(ctx context.Context, w io.Writer, panelPort in
 	}
 	step(w, "Firewall (ufw)")
 	var rules strings.Builder
-	rules.WriteString("allow 80/tcp 'skiff: HTTP'\nallow 443/tcp 'skiff: HTTPS'\nallow 443/udp 'skiff: HTTP/3'\n")
+	rules.WriteString("allow 80/tcp 'tinykeel: HTTP'\nallow 443/tcp 'tinykeel: HTTPS'\nallow 443/udp 'tinykeel: HTTP/3'\n")
 	if panelPort > 0 && panelPort < 65536 {
-		fmt.Fprintf(&rules, "allow %d/tcp 'skiff: panel'\n", panelPort)
+		fmt.Fprintf(&rules, "allow %d/tcp 'tinykeel: panel'\n", panelPort)
 	}
 	for _, p := range extra {
 		if !strings.Contains(p, "/") {
 			p += "/tcp"
 		}
-		fmt.Fprintf(&rules, "allow %s 'skiff: extra'\n", p)
+		fmt.Fprintf(&rules, "allow %s 'tinykeel: extra'\n", p)
 	}
 	script := pkgsInstalledFn + securityStatusScript[:strings.Index(securityStatusScript, "for p in")] + `export DEBIAN_FRONTEND=noninteractive
 if ! command -v ufw >/dev/null 2>&1; then
@@ -184,16 +184,16 @@ if ! command -v ufw >/dev/null 2>&1; then
     apt_update
     apt_install ufw
 fi
-# Skiff's earlier rules go first (rules with other comments are kept).
+# TinyKeel's earlier rules go first (rules with other comments are kept).
 while :; do
-    n="$(ufw status numbered 2>/dev/null | grep "# skiff" | sed -n '1s/^\[ *\([0-9]*\)\].*/\1/p' || true)"
+    n="$(ufw status numbered 2>/dev/null | grep "# tinykeel" | sed -n '1s/^\[ *\([0-9]*\)\].*/\1/p' || true)"
     [ -n "$n" ] || break
     ufw --force delete "$n" >/dev/null
 done
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
 for p in $(ssh_ports); do
-    ufw allow "$p/tcp" comment "skiff: SSH" >/dev/null
+    ufw allow "$p/tcp" comment "tinykeel: SSH" >/dev/null
     echo "Allowing SSH on port $p"
 done
 while read -r verb port comment; do
@@ -233,14 +233,14 @@ if ! pkgs_installed fail2ban python3-systemd; then
     apt_install fail2ban python3-systemd
 fi
 SSHP="$(ssh_ports | paste -sd, -)"
-cat > /etc/fail2ban/filter.d/skiff-panel.conf <<'EOF'
-# Managed by Skiff: failed logins to the Skiff panel.
+cat > /etc/fail2ban/filter.d/tinykeel-panel.conf <<'EOF'
+# Managed by TinyKeel: failed logins to the TinyKeel panel.
 [Definition]
 failregex = %[1]s
 ignoreregex =
 EOF
-cat > /etc/fail2ban/jail.d/skiff.local <<EOF
-# Managed by Skiff (Security page). Ban for an hour after 5 failures in 10 minutes.
+cat > /etc/fail2ban/jail.d/tinykeel.local <<EOF
+# Managed by TinyKeel (Security page). Ban for an hour after 5 failures in 10 minutes.
 [DEFAULT]
 bantime = 1h
 findtime = 10m
@@ -252,11 +252,11 @@ enabled = true
 backend = systemd
 port = $SSHP
 
-[skiff-panel]
+[tinykeel-panel]
 enabled = true
 backend = systemd
-journalmatch = _SYSTEMD_UNIT=skiff.service
-filter = skiff-panel
+journalmatch = _SYSTEMD_UNIT=tinykeel.service
+filter = tinykeel-panel
 port = %[2]s
 EOF
 systemctl enable fail2ban >/dev/null 2>&1 || true
@@ -266,10 +266,10 @@ fail2ban-client status`, PanelFailRegex, ports)
 	return d.run(ctx, w, script, executor.Options{})
 }
 
-// DisableFail2ban stops fail2ban (lifting every ban) and removes Skiff's jails.
+// DisableFail2ban stops fail2ban (lifting every ban) and removes TinyKeel's jails.
 func (d *Deployer) DisableFail2ban(ctx context.Context, w io.Writer) error {
 	step(w, "Turning brute-force protection off")
-	return d.run(ctx, w, `rm -f /etc/fail2ban/jail.d/skiff.local /etc/fail2ban/filter.d/skiff-panel.conf
+	return d.run(ctx, w, `rm -f /etc/fail2ban/jail.d/tinykeel.local /etc/fail2ban/filter.d/tinykeel-panel.conf
 if systemctl list-unit-files fail2ban.service >/dev/null 2>&1; then
     systemctl disable --now fail2ban >/dev/null 2>&1 || true
 fi
@@ -293,15 +293,15 @@ func (d *Deployer) SetAutoUpdates(ctx context.Context, w io.Writer, on, reboot b
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "0";
 EOF
-rm -f /etc/apt/apt.conf.d/52skiff-reboot
+rm -f /etc/apt/apt.conf.d/52tinykeel-reboot
 echo "Security updates are no longer installed automatically."`, executor.Options{})
 	}
 	step(w, "Automatic security updates")
-	rb := `rm -f /etc/apt/apt.conf.d/52skiff-reboot
+	rb := `rm -f /etc/apt/apt.conf.d/52tinykeel-reboot
 echo "The server won't reboot by itself; the Security page says when an update needs a reboot."`
 	if reboot {
-		rb = `cat > /etc/apt/apt.conf.d/52skiff-reboot <<'EOF'
-// Managed by Skiff (Security page)
+		rb = `cat > /etc/apt/apt.conf.d/52tinykeel-reboot <<'EOF'
+// Managed by TinyKeel (Security page)
 Unattended-Upgrade::Automatic-Reboot "true";
 Unattended-Upgrade::Automatic-Reboot-Time "04:00";
 EOF

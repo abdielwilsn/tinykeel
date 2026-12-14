@@ -5,7 +5,7 @@ import (
 	"io"
 	"net/http"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 // useRedis points a deployed site's .env at the server's Redis and restarts

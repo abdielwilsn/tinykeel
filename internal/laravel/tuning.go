@@ -9,12 +9,12 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 // Server tuning. Two settings decide how much of the server's memory goes
-// where, and Skiff picks defaults from its RAM:
+// where, and TinyKeel picks defaults from its RAM:
 //
 //   - PHP workers: how many PHP-FPM processes each PHP version's pool (shared
 //     by every site on that version) may run at once, i.e. how many PHP
@@ -33,7 +33,7 @@ const (
 	phpWorkerMB = 80
 )
 
-// Recommended returns the PHP workers and MySQL memory (MiB) Skiff suggests
+// Recommended returns the PHP workers and MySQL memory (MiB) TinyKeel suggests
 // for a server with memMB of RAM: about 40% of it for PHP and 25% for MySQL,
 // leaving the rest to Redis, Node apps, queue workers and the system.
 func Recommended(memMB int) (phpWorkers, mysqlMB int) {
@@ -70,7 +70,7 @@ func phpWorkersSetting() string {
 // Tuning is what the server is set to now.
 type Tuning struct {
 	PHPWorkers int // the first PHP pool's limit; 0 if no PHP version is installed
-	PHPPools   int // how many PHP versions have a Skiff pool
+	PHPPools   int // how many PHP versions have a TinyKeel pool
 	MySQLMB    int // InnoDB buffer pool in MiB; 0 if MySQL isn't running
 
 	OPcacheFrozen bool // OPcache doesn't check PHP files for changes
@@ -173,11 +173,11 @@ fi`, int64(mysqlMB)<<20)
 // OPcache without file checks, opt-in (Server page). PHP normally checks
 // every cached file for changes every couple of seconds; with
 // validate_timestamps off it never does, which saves those checks on every
-// request. Code then only changes when PHP-FPM reloads: Skiff reloads it on
+// request. Code then only changes when PHP-FPM reloads: TinyKeel reloads it on
 // every deploy and rollback, and with this on, also after a .env save or a
 // command (RefreshPHP).
 
-const opcacheIni = "99-skiff-opcache.ini"
+const opcacheIni = "99-tinykeel-opcache.ini"
 
 var opcacheFrozen atomic.Bool
 
@@ -210,7 +210,7 @@ for d in /etc/php/*/fpm/conf.d; do
     v="$(echo "$d" | cut -d/ -f4)"
     f="$d/%[2]s"
     if [ "$ON" = true ]; then
-        printf '; Managed by Skiff (Server page): code changes only when PHP-FPM reloads.\nopcache.validate_timestamps=0\n' > "$f"
+        printf '; Managed by TinyKeel (Server page): code changes only when PHP-FPM reloads.\nopcache.validate_timestamps=0\n' > "$f"
     else
         rm -f "$f"
     fi

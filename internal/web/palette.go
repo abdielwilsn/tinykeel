@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 // The "Go to" palette (Ctrl+K): everything you might be looking for, with
@@ -25,10 +25,10 @@ type paletteItem struct {
 	Here    bool   `json:"h,omitempty"` // about the current site
 }
 
-const docsBase = "https://skiff-website-blush.vercel.app/docs"
+const docsBase = "https://tinykeel.com/docs"
 
 var paletteDocs = []struct{ path, title, words string }{
-	{"", "Introduction", "overview what is skiff"},
+	{"", "Introduction", "overview what is tinykeel"},
 	{"/installation", "Installation", "install setup server ubuntu"},
 	{"/first-deploy", "Your first deploy", "getting started tutorial"},
 	{"/github", "Connecting GitHub", "oauth app organization repositories"},

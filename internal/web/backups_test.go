@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"skiff/internal/executor"
-	"skiff/internal/jobs"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/jobs"
+	"tinykeel/internal/store"
 )
 
 // fakeServer answers the scripts backups and health checks run.
@@ -64,7 +64,7 @@ func (f *fakeServer) ran(substr string) int {
 func newFakeServer(t *testing.T) (*Server, *fakeServer) {
 	t.Helper()
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "skiff.db"))
+	st, err := store.Open(filepath.Join(dir, "tinykeel.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -141,7 +141,7 @@ func TestBackupAllAndPrune(t *testing.T) {
 	if manual != 2 || deploy != 3 {
 		t.Errorf("after pruning: %d manual, %d deploy backups; want 2 and 3", manual, deploy)
 	}
-	if f.ran("-X DELETE") == 0 || f.ran("rm -f -- '/var/backups/skiff/mysql-app_example_com/") == 0 {
+	if f.ran("-X DELETE") == 0 || f.ran("rm -f -- '/var/backups/tinykeel/mysql-app_example_com/") == 0 {
 		t.Error("pruned backups weren't deleted locally and off-site")
 	}
 }
@@ -175,7 +175,7 @@ func TestNightlyBackupRunsOncePerDay(t *testing.T) {
 	// Freshly installed: the first check only records the day.
 	s.maybeScheduleBackup(day.Add(-24 * time.Hour).Add(2 * time.Hour))
 	if _, err := s.st.LatestJob("backup"); err == nil {
-		t.Fatal("backed up the moment Skiff started")
+		t.Fatal("backed up the moment TinyKeel started")
 	}
 	// Nothing to back up: no job either.
 	s.maybeScheduleBackup(day.Add(2 * time.Minute))

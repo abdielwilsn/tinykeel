@@ -8,12 +8,12 @@ import (
 	"regexp"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
 )
 
 // Importing a database (moving from another server, say) turns a dump into a
-// regular Skiff backup of the target database and restores it, so an import
+// regular TinyKeel backup of the target database and restores it, so an import
 // gets the same safety backup and checks as any restore and can be restored
 // again later.
 //
@@ -60,7 +60,7 @@ case "$(hexhead "$IN" 4)" in 504b0304*)
     ENTRIES="$(unzip -Z1 "$IN" | grep -Ei '\.(sql|sql\.gz|dump|pgdump|backup|tar|sqlite|sqlite3|db)$' || true)"
     COUNT=$(printf '%s' "$ENTRIES" | grep -c . || true)
     if [ "$COUNT" != 1 ]; then
-        echo "The zip holds $COUNT database files; Skiff needs exactly one. Unzip it and import the dump itself." >&2
+        echo "The zip holds $COUNT database files; TinyKeel needs exactly one. Unzip it and import the dump itself." >&2
         [ -n "$ENTRIES" ] && printf '  %s\n' $ENTRIES >&2
         exit 1
     fi

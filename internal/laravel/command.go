@@ -6,8 +6,8 @@ import (
 	"io"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 // MaxCommandLen bounds what can be submitted from the Commands page.
@@ -27,12 +27,12 @@ func (d *Deployer) RunCommand(ctx context.Context, w io.Writer, site store.Site,
 	}
 	fmt.Fprintln(w)
 	env := []string{
-		"SKIFF_SITE_PATH=" + SitePath(site.Domain) + "/current",
-		"SKIFF_BRANCH=" + site.Branch,
-		"SKIFF_DOMAIN=" + site.Domain,
-		"SKIFF_PHP=" + site.PHPVersion,
-		"SKIFF_NODE=" + site.NodeVersion,
-		"SKIFF_PYTHON=" + site.PythonVersion,
+		"TINYKEEL_SITE_PATH=" + SitePath(site.Domain) + "/current",
+		"TINYKEEL_BRANCH=" + site.Branch,
+		"TINYKEEL_DOMAIN=" + site.Domain,
+		"TINYKEEL_PHP=" + site.PHPVersion,
+		"TINYKEEL_NODE=" + site.NodeVersion,
+		"TINYKEEL_PYTHON=" + site.PythonVersion,
 		"COMPOSER_NO_INTERACTION=1",
 		"NPM_CONFIG_UPDATE_NOTIFIER=false",
 	}

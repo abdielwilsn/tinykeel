@@ -17,7 +17,7 @@
   <div class="card-body stack">
     <div class="card-title-row"><h2>Panel address</h2><span class="status tone-ok"><i></i>Secured</span></div>
     <p class="row">{{template "i-lock"}}<a class="link" href="https://{{$d.PanelDomain}}"><strong>https://{{$d.PanelDomain}}</strong></a></p>
-    <p class="muted">Visits to <code>http://&lt;server-ip&gt;:{{$d.PanelPort}}</code> redirect here. An SSH tunnel (<code>ssh -L {{$d.PanelPort}}:localhost:{{$d.PanelPort}} root@server</code>) still reaches the panel directly, and <code>sudo skiff reset-panel-domain</code> turns the redirect off if the domain ever stops working.</p>
+    <p class="muted">Visits to <code>http://&lt;server-ip&gt;:{{$d.PanelPort}}</code> redirect here. An SSH tunnel (<code>ssh -L {{$d.PanelPort}}:localhost:{{$d.PanelPort}} root@server</code>) still reaches the panel directly, and <code>sudo tinykeel reset-panel-domain</code> turns the redirect off if the domain ever stops working.</p>
   </div>
   <div class="card-footer">
     <span>Certificate from Let's Encrypt, renewed automatically.</span>
@@ -36,7 +36,7 @@
         <p class="muted">Serve this panel at its own domain with a free Let's Encrypt certificate. Nginx terminates HTTPS and forwards to the panel on port {{$d.PanelPort}}.</p>
       </div>
       {{if not $d.ViaHTTPS}}{{template "flash" (dict "Kind" "warn" "Msg" "You're using the panel over plain HTTP, so your password and session travel unencrypted. Give it a domain below.")}}{{end}}
-      {{with $d.FlagURL}}<p class="hint">Skiff was started with <code>--url {{.}}</code>, so it assumes you handle the panel's address yourself.</p>{{end}}
+      {{with $d.FlagURL}}<p class="hint">TinyKeel was started with <code>--url {{.}}</code>, so it assumes you handle the panel's address yourself.</p>{{end}}
       {{with $d.PanelFailure}}<p class="hint">The last attempt failed. <a href="/jobs/{{.ID}}">See what happened</a>.</p>{{end}}
       <ul class="checklist">
         <li>{{template "i-check"}}<span>A DNS <strong>A record</strong> for the domain (e.g. <code>panel.example.com</code>) points at this server.</span></li>
@@ -87,7 +87,7 @@
     {{end}}
 
     {{if $sec.Enabled}}
-      <p class="hint">{{$sec.RecoveryLeft}} recovery code(s) left. Lost your phone and the codes? Run <code>sudo skiff disable-2fa</code> on the server.</p>
+      <p class="hint">{{$sec.RecoveryLeft}} recovery code(s) left. Lost your phone and the codes? Run <code>sudo tinykeel disable-2fa</code> on the server.</p>
     {{else if $sec.Setup}}
       <div class="totp-setup">
         {{with $sec.Setup.QR}}<img class="totp-qr" src="{{.}}" alt="QR code for your authenticator app" width="180" height="180">{{end}}
@@ -138,11 +138,11 @@
       {{if $d.Connected}}<span class="status tone-ok"><i></i>Connected as @{{$d.Login}}</span>{{end}}
     </div>
     {{if $d.Connected}}
-      <p class="muted">Skiff can list your repositories, deploy private ones, and manage push-to-deploy webhooks.</p>
+      <p class="muted">TinyKeel can list your repositories, deploy private ones, and manage push-to-deploy webhooks.</p>
     {{else if and $d.ClientID $d.SecretSet}}
       <p class="muted">Your OAuth app is configured. Connect your account to list and deploy repositories.</p>
     {{else}}
-      <p class="muted">Skiff connects through an OAuth app that you own, so no third party ever sees your code or tokens.</p>
+      <p class="muted">TinyKeel connects through an OAuth app that you own, so no third party ever sees your code or tokens.</p>
     {{end}}
   </div>
   <div class="card-footer">

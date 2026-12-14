@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"skiff/internal/laravel"
+	"tinykeel/internal/laravel"
 )
 
 // Tests never depend on real DNS (site pages check for Cloudflare).

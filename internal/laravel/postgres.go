@@ -6,12 +6,12 @@ import (
 	"io"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
 )
 
 // PostgreSQL is installed on demand from Ubuntu's repositories, listens on
-// localhost only, and is tuned down on small servers. Skiff talks to it as
+// localhost only, and is tuned down on small servers. TinyKeel talks to it as
 // the "postgres" system user over the unix socket (peer authentication), so
 // no superuser password exists or is stored. Each database is owned by its
 // own login role, and other roles can't connect to it.
@@ -30,11 +30,11 @@ fi
 echo "==> Configuring PostgreSQL"
 VER="$(ls /etc/postgresql | sort -V | tail -n 1)"
 [ -n "$VER" ] || { echo "PostgreSQL's configuration wasn't found." >&2; exit 1; }
-MEM_MB=${SKIFF_MEM_MB:-$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)}
-CONF="/etc/postgresql/$VER/main/conf.d/zz-skiff.conf"
+MEM_MB=${TINYKEEL_MEM_MB:-$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)}
+CONF="/etc/postgresql/$VER/main/conf.d/zz-tinykeel.conf"
 mkdir -p "$(dirname "$CONF")"
 {
-    echo "# Managed by Skiff."
+    echo "# Managed by TinyKeel."
     echo "listen_addresses = 'localhost'"
     if [ "$MEM_MB" -lt 2048 ]; then
         SB=128MB

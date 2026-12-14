@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 var rustSite = store.Site{ID: 5, Domain: "rs.example.com", Repo: "o/rs", Branch: "main", PHPVersion: "8.4",
@@ -33,7 +33,7 @@ func TestRustPresets(t *testing.T) {
 
 func TestRustNginxConfig(t *testing.T) {
 	c := NginxConfig(rustSite)
-	for _, want := range []string{"proxy_pass http://127.0.0.1:4105;", "alias /home/skiff/rs.example.com/current/public/build/;", "location @app", "proxy_set_header Upgrade"} {
+	for _, want := range []string{"proxy_pass http://127.0.0.1:4105;", "alias /home/tinykeel/rs.example.com/current/public/build/;", "location @app", "proxy_set_header Upgrade"} {
 		if !strings.Contains(c, want) {
 			t.Errorf("rust nginx config missing %q:\n%s", want, c)
 		}
@@ -49,20 +49,20 @@ func TestDeployRustApp(t *testing.T) {
 	stdin := strings.Join(rec.stdin, "\n----\n")
 	for _, want := range []string{
 		"static.rust-lang.org/rustup/dist", "rustup-init.sha256", "--default-toolchain stable", // toolchain
-		"CARGO_TARGET_DIR=/home/skiff/rs.example.com/shared/.cargo-target", "CARGO_HOME=/home/skiff/.cargo",
-		"export PATH=/opt/skiff/rust/bin:$PATH", "CARGO_BUILD_JOBS", "cargo build --release",
+		"CARGO_TARGET_DIR=/home/tinykeel/rs.example.com/shared/.cargo-target", "CARGO_HOME=/home/tinykeel/.cargo",
+		"export PATH=/opt/tinykeel/rust/bin:$PATH", "CARGO_BUILD_JOBS", "cargo build --release",
 		`grep -qs 'laravel-rust' Cargo.toml`, "Generating APP_KEY", `ln -s "$SH/storage" storage`, // Laravel Rust
 		"ExecStart=$APP/bin/app queue:work redis --tries=3", "ExecStart=$APP/bin/app schedule:run", // queue
-		"bin/app schedule:interrupt", "skiff-rs.example.com-app.service", "http://127.0.0.1:4105/",
+		"bin/app schedule:interrupt", "tinykeel-rs.example.com-app.service", "http://127.0.0.1:4105/",
 	} {
 		if !strings.Contains(all, want) {
 			t.Errorf("rust deploy scripts missing %q", want)
 		}
 	}
 	for _, want := range []string{
-		"export APP_BASE_PATH=/home/skiff/rs.example.com/current",
+		"export APP_BASE_PATH=/home/tinykeel/rs.example.com/current",
 		"export SERVER_HOST=127.0.0.1 SERVER_PORT=$PORT\nexec bin/app",
-		"/opt/skiff/rust/bin",
+		"/opt/tinykeel/rust/bin",
 	} {
 		if !strings.Contains(stdin, want) {
 			t.Errorf("rust deploy inputs missing %q", want)
@@ -78,7 +78,7 @@ func TestRustCommandsGetToolchain(t *testing.T) {
 	if err := (&Deployer{Exec: rec}).RunCommand(context.Background(), &bytes.Buffer{}, rustSite, "cargo --version"); err != nil {
 		t.Fatal(err)
 	}
-	if s := rec.scripts[0]; !strings.Contains(s, "CARGO_TARGET_DIR=") || !strings.Contains(s, "/opt/skiff/rust/bin") {
+	if s := rec.scripts[0]; !strings.Contains(s, "CARGO_TARGET_DIR=") || !strings.Contains(s, "/opt/tinykeel/rust/bin") {
 		t.Errorf("command script lacks the Rust toolchain:\n%s", s)
 	}
 	// Plain sites are left alone.
@@ -184,8 +184,8 @@ func TestDeployGoApp(t *testing.T) {
 	stdin := strings.Join(rec.stdin, "\n----\n")
 	for _, want := range []string{
 		"https://go.dev/dl/?mode=json", "golang.google.cn", "https://dl.google.com/go/$FILE", "sha256sum", // toolchain
-		"export PATH=/opt/skiff/go/bin:/home/skiff/go/bin:$PATH", "GOCACHE=/home/skiff/go.example.com/shared/.go-build", "GOTOOLCHAIN=auto",
-		`go build -trimpath -ldflags "-s -w" -o bin/app "$PKG"`, "skiff-go.example.com-app.service", "http://127.0.0.1:4106/",
+		"export PATH=/opt/tinykeel/go/bin:/home/tinykeel/go/bin:$PATH", "GOCACHE=/home/tinykeel/go.example.com/shared/.go-build", "GOTOOLCHAIN=auto",
+		`go build -trimpath -ldflags "-s -w" -o bin/app "$PKG"`, "tinykeel-go.example.com-app.service", "http://127.0.0.1:4106/",
 	} {
 		if !strings.Contains(all, want) {
 			t.Errorf("go deploy scripts missing %q", want)

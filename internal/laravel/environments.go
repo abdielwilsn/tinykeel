@@ -7,9 +7,9 @@ import (
 	"regexp"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
+	"tinykeel/internal/store"
 )
 
 // SeedEnv writes a site's shared .env before its first deploy, so the deploy
@@ -19,7 +19,7 @@ func (d *Deployer) SeedEnv(ctx context.Context, w io.Writer, site store.Site, co
 	script := fmt.Sprintf(`SH=%s/shared
 mkdir -p "$SH"
 if [ -e "$SH/.env" ]; then echo "Keeping the existing .env"; exit 0; fi
-tmp=$(mktemp "$SH/.env.skiff.XXXXXX")
+tmp=$(mktemp "$SH/.env.tinykeel.XXXXXX")
 cat > "$tmp"
 chmod 640 "$tmp"
 mv "$tmp" "$SH/.env"

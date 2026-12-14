@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 func TestEnvDiffAndHistory(t *testing.T) {
@@ -183,10 +183,10 @@ func TestOverviewLivePicture(t *testing.T) {
 	now := time.Now().Unix() / 3600
 	f.respond = func(script string, w io.Writer) bool {
 		switch {
-		case strings.Contains(script, "SKIFF_AWK") || strings.Contains(script, "skiff:timing begin"):
+		case strings.Contains(script, "TINYKEEL_AWK") || strings.Contains(script, "tinykeel:timing begin"):
 			fmt.Fprintf(w, "logging\nn 40\nst 2xx 39\nst 5xx 1\nms 30 30\nms 300 10\nu 40 3000 300 1 /\nh %d 20 600 0\nh %d 20 2400 1\n", now-1, now)
 			return true
-		case strings.Contains(script, ".skiff-revision") && strings.Contains(script, "releases"):
+		case strings.Contains(script, ".tinykeel-revision") && strings.Contains(script, "releases"):
 			io.WriteString(w, "20261201100000|a1b2c3d Fix the checkout|0123456789abcdef0123456789abcdef01234567|current\n")
 			return true
 		}

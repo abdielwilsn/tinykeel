@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 // Changing a deployed site's domain moves it on the server, records the new
@@ -49,7 +49,7 @@ func TestChangeDomain(t *testing.T) {
 	if cur.Domain != "use.example.com" || cur.HTTPS {
 		t.Errorf("site is %s (https=%v)", cur.Domain, cur.HTTPS)
 	}
-	if f.ran("mv -T -- \"$OLD\" \"$NEW\"") != 1 || f.ran("P=skiff-app.example.com") == 0 {
+	if f.ran("mv -T -- \"$OLD\" \"$NEW\"") != 1 || f.ran("P=tinykeel-app.example.com") == 0 {
 		t.Error("the folder wasn't moved or the old units weren't stopped")
 	}
 	var nginx bool
@@ -97,7 +97,7 @@ func withSite(h handler, id int64) handler {
 // flashOf returns the flash message a response set, if any.
 func flashOf(cookies []*http.Cookie) string {
 	for _, c := range cookies {
-		if c.Name == "skiff_flash" {
+		if c.Name == "tinykeel_flash" {
 			v, _ := url.QueryUnescape(c.Value)
 			return v
 		}

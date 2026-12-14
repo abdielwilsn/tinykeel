@@ -14,12 +14,12 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"skiff/internal/notify"
-	"skiff/internal/store"
+	"tinykeel/internal/notify"
+	"tinykeel/internal/store"
 )
 
 const (
-	sessionCookie = "skiff_session"
+	sessionCookie = "tinykeel_session"
 	sessionTTL    = 30 * 24 * time.Hour
 )
 
@@ -74,7 +74,7 @@ func (s *Server) startSession(w http.ResponseWriter, r *http.Request, userID int
 		if len(ua) > 160 {
 			ua = ua[:160] + "…"
 		}
-		s.notify(notify.Message{Event: notify.EventLogin, Level: "warn", Title: u.Username + " logged in to Skiff",
+		s.notify(notify.Message{Event: notify.EventLogin, Level: "warn", Title: u.Username + " logged in to TinyKeel",
 			Body: fmt.Sprintf("From %s (%s). If this wasn't you, change the password and sign out other sessions in Settings.", s.clientIP(r), ua),
 			Link: s.link("/settings")})
 	}
@@ -160,7 +160,7 @@ func (s *Server) setupSubmit(w http.ResponseWriter, r *http.Request) {
 type loginData struct{ Error, Username string }
 
 // dummyHash keeps login timing the same whether or not the username exists.
-var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("skiff-timing-equaliser"), bcrypt.DefaultCost)
+var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("tinykeel-timing-equaliser"), bcrypt.DefaultCost)
 
 func (s *Server) loginPage(w http.ResponseWriter, r *http.Request) {
 	if s.needsSetup() {
@@ -199,7 +199,7 @@ func (s *Server) loginSubmit(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.limiter.fail(ip)
-		// fail2ban's skiff-panel jail (Security page) bans on this line.
+		// fail2ban's tinykeel-panel jail (Security page) bans on this line.
 		slog.Warn("panel login failed", "ip", ip, "user", d.Username)
 		d.Error = "Wrong username or password."
 		s.render(w, r, "login", http.StatusUnauthorized, page{Title: "Log in", Data: d})
@@ -227,11 +227,11 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request, _ store.Session)
 	redirect(w, r, "/login")
 }
 
-// proxyHeader carries a secret only Skiff's Nginx proxy knows (its config is
+// proxyHeader carries a secret only TinyKeel's Nginx proxy knows (its config is
 // root-only), proving a local request came through that proxy.
-const proxyHeader = "X-Skiff-Proxy"
+const proxyHeader = "X-TinyKeel-Proxy"
 
-// clientIP is the address to rate-limit by. Behind Skiff's own Nginx proxy
+// clientIP is the address to rate-limit by. Behind TinyKeel's own Nginx proxy
 // every request comes from loopback, so the X-Real-IP that proxy sets (it
 // overwrites any client-supplied value) is trusted, but only when the request
 // also carries the proxy's secret. Any other local process (every site runs on

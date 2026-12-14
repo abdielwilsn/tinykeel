@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 func TestReverbEnv(t *testing.T) {

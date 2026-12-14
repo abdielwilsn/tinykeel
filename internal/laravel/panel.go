@@ -7,20 +7,20 @@ import (
 	"regexp"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
 )
 
-// The Skiff panel itself can be served at its own domain over HTTPS: Nginx
+// The TinyKeel panel itself can be served at its own domain over HTTPS: Nginx
 // terminates TLS (certificate from Let's Encrypt via certbot) and proxies to
 // the panel on localhost.
 
 const (
-	PanelNginxConfigPath = "/etc/nginx/sites-available/skiff-panel"
-	panelNginxEnabled    = "/etc/nginx/sites-enabled/skiff-panel"
+	PanelNginxConfigPath = "/etc/nginx/sites-available/tinykeel-panel"
+	panelNginxEnabled    = "/etc/nginx/sites-enabled/tinykeel-panel"
 )
 
-const panelNginxTemplate = `# Managed by Skiff: HTTPS reverse proxy for the Skiff panel.
+const panelNginxTemplate = `# Managed by TinyKeel: HTTPS reverse proxy for the TinyKeel panel.
 server {
     listen 80;
     listen [::]:80;
@@ -33,7 +33,7 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Skiff-Proxy {{SECRET}};
+        proxy_set_header X-TinyKeel-Proxy {{SECRET}};
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_read_timeout 120s;
@@ -42,7 +42,7 @@ server {
 `
 
 // PanelNginxConfig is the panel's proxy config. secret is sent to the panel
-// in X-Skiff-Proxy so it knows a local request came through this proxy; the
+// in X-TinyKeel-Proxy so it knows a local request came through this proxy; the
 // file is root-only so sites on the server can't read it.
 func PanelNginxConfig(domain, port, secret string) string {
 	return strings.NewReplacer("{{DOMAIN}}", domain, "{{PORT}}", port, "{{SECRET}}", secret).Replace(panelNginxTemplate)
@@ -50,7 +50,7 @@ func PanelNginxConfig(domain, port, secret string) string {
 
 var proxySecretRe = regexp.MustCompile(`^[0-9a-f]{32,128}$`)
 
-// SetPanelProxySecret adds (or replaces) the X-Skiff-Proxy header in an
+// SetPanelProxySecret adds (or replaces) the X-TinyKeel-Proxy header in an
 // existing panel proxy config, keeping certbot's edits, and makes the file
 // root-only. The secret is passed in the environment, never on a command line.
 func (d *Deployer) SetPanelProxySecret(ctx context.Context, w io.Writer, secret string) error {
@@ -62,19 +62,19 @@ func (d *Deployer) SetPanelProxySecret(ctx context.Context, w io.Writer, secret 
 [ -f "$CONF" ] || { echo "No panel proxy config; nothing to do."; exit 0; }
 umask 077
 awk '
-    /proxy_set_header X-Skiff-Proxy/ { next }
+    /proxy_set_header X-TinyKeel-Proxy/ { next }
     { print }
     /proxy_set_header X-Real-IP/ {
         match($0, /^[ \t]*/)
-        printf "%%sproxy_set_header X-Skiff-Proxy %%s;\n", substr($0, 1, RLENGTH), ENVIRON["SKIFF_PROXY_SECRET"]
+        printf "%%sproxy_set_header X-TinyKeel-Proxy %%s;\n", substr($0, 1, RLENGTH), ENVIRON["TINYKEEL_PROXY_SECRET"]
     }
-' "$CONF" > "$CONF.skiff-tmp"
-chmod 600 "$CONF.skiff-tmp"
-mv -f "$CONF.skiff-tmp" "$CONF"
-echo "Added to $(grep -c 'X-Skiff-Proxy' "$CONF") location(s)"
+' "$CONF" > "$CONF.tinykeel-tmp"
+chmod 600 "$CONF.tinykeel-tmp"
+mv -f "$CONF.tinykeel-tmp" "$CONF"
+echo "Added to $(grep -c 'X-TinyKeel-Proxy' "$CONF") location(s)"
 nginx -t
 service nginx reload`, shell.Quote(PanelNginxConfigPath))
-	return d.run(ctx, w, script, executor.Options{Env: []string{"SKIFF_PROXY_SECRET=" + secret}})
+	return d.run(ctx, w, script, executor.Options{Env: []string{"TINYKEEL_PROXY_SECRET=" + secret}})
 }
 
 // EnablePanelHTTPS puts the panel behind Nginx at domain and gets it a

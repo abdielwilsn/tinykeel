@@ -5,14 +5,14 @@ import (
 	"fmt"
 	"io"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
+	"tinykeel/internal/store"
 )
 
 // Laravel Octane, opt-in per site. Octane boots the app once and keeps it in
-// memory, so requests skip Laravel's bootstrap. Skiff runs it with
-// FrankenPHP (Octane's default server) as skiff-<domain>-octane.service on
+// memory, so requests skip Laravel's bootstrap. TinyKeel runs it with
+// FrankenPHP (Octane's default server) as tinykeel-<domain>-octane.service on
 // 127.0.0.1:<site.OctanePort()>, from the live release, and points the
 // site's index.php location at it in Nginx, ahead of PHP-FPM's.
 //
@@ -21,15 +21,15 @@ import (
 // instead of showing an error. Static files are still served by Nginx.
 //
 // FrankenPHP is a single static binary with its own PHP build (current PHP,
-// common extensions included); Skiff installs it once, in /usr/local/bin.
+// common extensions included); TinyKeel installs it once, in /usr/local/bin.
 
 const frankenPHPBin = "/usr/local/bin/frankenphp"
 
 func octaneUnit(domain string) string { return unitPrefix(domain) + "-octane.service" }
 
 const (
-	octaneBegin = "# skiff:octane begin (managed by Skiff)"
-	octaneEnd   = "# skiff:octane end"
+	octaneBegin = "# tinykeel:octane begin (managed by TinyKeel)"
+	octaneEnd   = "# tinykeel:octane end"
 )
 
 // installFrankenPHP downloads FrankenPHP if it isn't there: the glibc
@@ -76,9 +76,9 @@ func octaneBlock(site store.Site) string {
         proxy_read_timeout 120s;
         proxy_pass http://127.0.0.1:%[3]d$request_uri;
         # Octane restarting or down: PHP-FPM answers instead.
-        error_page 502 503 504 = @skiff_fpm;
+        error_page 502 503 504 = @tinykeel_fpm;
     }
-    location @skiff_fpm {
+    location @tinykeel_fpm {
         fastcgi_pass unix:%[4]s;
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME $realpath_root/index.php;
@@ -140,7 +140,7 @@ func (d *Deployer) startOctane(ctx context.Context, w io.Writer, site store.Site
 	unit := locate(site.Domain) + fmt.Sprintf(`U=%[1]s
 # Octane's own Caddyfile, plus "default_bind": Caddy otherwise listens on
 # every address, which would let anyone reach Octane without Nginx.
-CADDY="$SITE/shared/.skiff-octane.Caddyfile"
+CADDY="$SITE/shared/.tinykeel-octane.Caddyfile"
 STUB="$APP/vendor/laravel/octane/src/Commands/stubs/Caddyfile"
 runuser -u %[4]s -- awk '
     { print }
@@ -149,9 +149,9 @@ runuser -u %[4]s -- awk '
 ' "$STUB" > "$CADDY.tmp" || { rm -f "$CADDY.tmp"; echo "Couldn't adapt Octane's Caddyfile ($STUB) to listen on 127.0.0.1 only." >&2; exit 1; }
 mv -f "$CADDY.tmp" "$CADDY"
 cat > %[2]s/$U <<EOF
-# Managed by Skiff
+# Managed by TinyKeel
 [Unit]
-Description=Skiff Octane (FrankenPHP) for %[3]s
+Description=TinyKeel Octane (FrankenPHP) for %[3]s
 After=network.target
 
 [Service]

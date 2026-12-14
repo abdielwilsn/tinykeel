@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 func postCommand(s *Server, siteID, command string) *httptest.ResponseRecorder {

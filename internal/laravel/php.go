@@ -6,12 +6,12 @@ import (
 	"io"
 	"strings"
 
-	"skiff/internal/executor"
+	"tinykeel/internal/executor"
 )
 
 // Each site picks a PHP version. A version is installed the first time a site
 // needs it (FPM, CLI and the usual Laravel extensions, from packages.sury.org
-// when Ubuntu doesn't ship it), gets its own "skiff" FPM pool, and a shim
+// when Ubuntu doesn't ship it), gets its own "tinykeel" FPM pool, and a shim
 // directory so "php" and "composer" in that site's scripts run that version.
 
 // DefaultPHP is what provisioning installs and new sites use. Laravel 13's
@@ -32,7 +32,7 @@ func ValidPHP(v string) bool {
 
 // phpShimDir holds a "php" symlink to /usr/bin/phpX.Y. Putting it first on
 // PATH makes "php artisan" and composer's "#!/usr/bin/env php" use that version.
-func phpShimDir(php string) string { return "/opt/skiff/php/" + php }
+func phpShimDir(php string) string { return "/opt/tinykeel/php/" + php }
 
 // withPHP prefixes a script so php and composer resolve to the given version.
 func withPHP(php, script string) string {
@@ -76,7 +76,7 @@ add_sury() {
         || { rm -rf "$tmp"; echo "Couldn't install the packages.sury.org signing key." >&2; return 1; }
     rm -rf "$tmp"
     echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ ${code} main" \
-        > /etc/apt/sources.list.d/skiff-sury-php.list || return 1
+        > /etc/apt/sources.list.d/tinykeel-sury-php.list || return 1
 }
 `
 
@@ -130,7 +130,7 @@ POOL="/etc/php/${PHP}/fpm/pool.d/{{USER}}.conf"
 if [ ! -f "$POOL" ]; then
     echo "==> Configuring PHP ${PHP}-FPM"
     cat > "$POOL" <<'EOF'
-; Managed by Skiff
+; Managed by TinyKeel
 [{{USER}}]
 user = {{USER}}
 group = {{USER}}
@@ -158,7 +158,7 @@ EOF
     echo "PHP ${PHP} runs up to $WORKERS processes"
     # OPcache without file checks, if turned on for the server.
     if [ "{{OPCACHE}}" = on ]; then
-        printf '; Managed by Skiff (Server page): code changes only when PHP-FPM reloads.\nopcache.validate_timestamps=0\n' > "/etc/php/${PHP}/fpm/conf.d/99-skiff-opcache.ini"
+        printf '; Managed by TinyKeel (Server page): code changes only when PHP-FPM reloads.\nopcache.validate_timestamps=0\n' > "/etc/php/${PHP}/fpm/conf.d/99-tinykeel-opcache.ini"
     fi
     sed -i 's/^pm = dynamic/pm = ondemand/' "/etc/php/${PHP}/fpm/pool.d/www.conf"
     service "php${PHP}-fpm" restart

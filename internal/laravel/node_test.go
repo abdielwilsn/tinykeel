@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 func TestNodeVersions(t *testing.T) {
@@ -18,7 +18,7 @@ func TestNodeVersions(t *testing.T) {
 			t.Errorf("ValidNode(%q) = true", bad)
 		}
 	}
-	if got := withNode("24", "npm -v"); !strings.HasPrefix(got, "export PATH=/opt/skiff/node/24/bin:$PATH\n") {
+	if got := withNode("24", "npm -v"); !strings.HasPrefix(got, "export PATH=/opt/tinykeel/node/24/bin:$PATH\n") {
 		t.Errorf("withNode = %q", got)
 	}
 	if got := withNode("", "npm -v"); got != "npm -v" {
@@ -38,8 +38,8 @@ func TestDeployBuildsAssetsWithSiteNode(t *testing.T) {
 		`MAJOR="24"`, // installs Node 24 on demand
 		"https://nodejs.org/dist/latest-v${MAJOR}.x",
 		"sha256sum -c", // and verifies it
-		"export PATH=/opt/skiff/node/24/bin:$PATH", // deploy script sees node/npm
-		"--no-same-owner",                          // Node is root-owned, not owned by the archive uid
+		"export PATH=/opt/tinykeel/node/24/bin:$PATH", // deploy script sees node/npm
+		"--no-same-owner", // Node is root-owned, not owned by the archive uid
 		`chown -R root:root "$DIR.tmp"`,
 		"npm run build", // default script builds assets
 	} {

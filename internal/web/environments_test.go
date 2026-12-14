@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 const prodEnv = "APP_NAME=App\nAPP_ENV=production\nAPP_URL=https://app.example.com\nDB_CONNECTION=mysql\nDB_DATABASE=app_example_com\nSESSION_DOMAIN=.app.example.com\n"
@@ -63,7 +63,7 @@ func TestCreateStagingEnvironment(t *testing.T) {
 	prod := laravelSiteWithDatabases(t, s)
 	_ = s.st.SetWorkers(prod.ID, 2, "--tries=3", true)
 	f.respond = func(script string, w io.Writer) bool {
-		if strings.Contains(script, `cat -- "$ENVF"`) && strings.Contains(script, "/home/skiff/app.example.com'") {
+		if strings.Contains(script, `cat -- "$ENVF"`) && strings.Contains(script, "/home/tinykeel/app.example.com'") {
 			io.WriteString(w, prodEnv)
 			return true
 		}
@@ -119,7 +119,7 @@ func TestCreateStagingEnvironment(t *testing.T) {
 	}
 	seedAt, dbAt := -1, -1
 	for i, sc := range f.scripts {
-		if strings.Contains(sc, "/home/skiff/staging.app.example.com'/shared") && seedAt < 0 {
+		if strings.Contains(sc, "/home/tinykeel/staging.app.example.com'/shared") && seedAt < 0 {
 			seedAt = i
 		}
 		if strings.Contains(sc, "set_env DB_DATABASE "+db.Name) {
@@ -162,7 +162,7 @@ func TestPromoteDeploysStagingCommit(t *testing.T) {
 	_ = s.st.MarkSiteDeployed(id)
 	sha := strings.Repeat("1f", 20)
 	f.respond = func(script string, w io.Writer) bool {
-		if strings.Contains(script, ".skiff-commit\"") && strings.Contains(script, "staging.app.example.com") {
+		if strings.Contains(script, ".tinykeel-commit\"") && strings.Contains(script, "staging.app.example.com") {
 			io.WriteString(w, "20261123120000\t1\t"+sha+"\t1f1f1f1 feat: new checkout\n")
 			return true
 		}
@@ -185,7 +185,7 @@ func TestPromoteDeploysStagingCommit(t *testing.T) {
 	if len(jobs) != 1 || *jobs[0].SiteID != prod.ID || !strings.Contains(jobs[0].Title, "promote 1f1f1f1 from staging") || jobs[0].Status != store.JobSuccess {
 		t.Fatalf("jobs = %+v", jobs)
 	}
-	if f.ran("REF='"+sha+"'") != 1 || f.ran("SITE='/home/skiff/app.example.com'\nCACHE=") != 1 {
+	if f.ran("REF='"+sha+"'") != 1 || f.ran("SITE='/home/tinykeel/app.example.com'\nCACHE=") != 1 {
 		t.Error("production should be built from staging's commit")
 	}
 }
@@ -199,7 +199,7 @@ func TestPostgresAndRedisForSites(t *testing.T) {
 	s.installService(httptest.NewRecorder(), r, store.Session{})
 	waitJobs(t, s)
 	pw := s.redisPassword()
-	if len(pw) < 16 || f.ran("requirepass $SKIFF_REDIS_PASSWORD") != 1 {
+	if len(pw) < 16 || f.ran("requirepass $TINYKEEL_REDIS_PASSWORD") != 1 {
 		t.Fatalf("redis install: password %q", pw)
 	}
 

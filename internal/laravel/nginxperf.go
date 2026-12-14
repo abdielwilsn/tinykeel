@@ -6,8 +6,8 @@ import (
 	"io"
 	"os"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 // Two Nginx settings that make every site faster to load:
@@ -18,7 +18,7 @@ import (
 //     sites). Its file names change whenever their content does, so a
 //     browser can keep them for a year and still get new ones after a deploy.
 
-const gzipConfPath = "/etc/nginx/conf.d/skiff-gzip.conf"
+const gzipConfPath = "/etc/nginx/conf.d/tinykeel-gzip.conf"
 
 // gzipScript writes the gzip settings. If nginx.conf already sets them (by
 // hand), Nginx rejects the duplicates; the file then only notes that, so it
@@ -29,7 +29,7 @@ const gzipScript = `if ! command -v nginx >/dev/null 2>&1 || [ ! -d /etc/nginx/c
 fi
 CONF=` + gzipConfPath + `
 cat > "$CONF" <<'EOF'
-# Managed by Skiff: compress text responses, not only HTML.
+# Managed by TinyKeel: compress text responses, not only HTML.
 gzip_vary on;
 gzip_proxied any;
 gzip_comp_level 5;
@@ -38,7 +38,7 @@ gzip_types text/plain text/css text/xml text/javascript application/javascript a
 EOF
 if ! OUT="$(nginx -t 2>&1)"; then
     if echo "$OUT" | grep -q 'directive is duplicate'; then
-        echo "# gzip is already configured in nginx.conf; Skiff leaves it to that." > "$CONF"
+        echo "# gzip is already configured in nginx.conf; TinyKeel leaves it to that." > "$CONF"
         echo "gzip is already configured in nginx.conf; leaving it as it is."
     else
         rm -f "$CONF"
@@ -71,8 +71,8 @@ func NeedsGzip() bool {
 }
 
 const (
-	assetsBegin = "# skiff:assets begin (managed by Skiff)"
-	assetsEnd   = "# skiff:assets end"
+	assetsBegin = "# tinykeel:assets begin (managed by TinyKeel)"
+	assetsEnd   = "# tinykeel:assets end"
 )
 
 // assetsBlock lets browsers keep a Laravel site's Vite build for a year.
@@ -87,7 +87,7 @@ const assetsBlock = `    ` + assetsBegin + `
     ` + assetsEnd + `
 `
 
-// restoreNginxExtras puts back what Skiff adds to a site's Nginx config
+// restoreNginxExtras puts back what TinyKeel adds to a site's Nginx config
 // after the config was rewritten from the template (HTTPS removed, domain
 // changed): caching for /build/, Octane's routing, maintenance mode and the
 // site's other domains. Failures are reported, not returned.

@@ -9,15 +9,15 @@ import (
 	"regexp"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 // MySQL is installed on demand (not during provisioning), bound to localhost,
-// and tuned down on small servers. Skiff talks to it as root over the unix
+// and tuned down on small servers. TinyKeel talks to it as root over the unix
 // socket (Ubuntu's default auth_socket), so no root password exists or is stored.
 
-// DBSpec is what Skiff needs to create or connect to a database.
+// DBSpec is what TinyKeel needs to create or connect to a database.
 type DBSpec struct {
 	Engine   string // store.EngineMySQL (default) or store.EnginePostgres
 	Name     string
@@ -45,7 +45,7 @@ var dbNameRe = regexp.MustCompile(`^[a-z][a-z0-9_]{0,31}$`)
 
 var reservedDBNames = map[string]bool{
 	"mysql": true, "sys": true, "information_schema": true, "performance_schema": true,
-	"root": true, "debian_sys_maint": true, "mysql_sys": true, "skiff": true,
+	"root": true, "debian_sys_maint": true, "mysql_sys": true, "tinykeel": true,
 	"postgres": true, "template0": true, "template1": true, "public": true,
 }
 
@@ -123,9 +123,9 @@ else
 fi
 
 echo "==> Configuring MySQL"
-MEM_MB=${SKIFF_MEM_MB:-$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)}
+MEM_MB=${TINYKEEL_MEM_MB:-$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)}
 {
-    echo "# Managed by Skiff."
+    echo "# Managed by TinyKeel."
     echo "[mysqld]"
     echo "bind-address = 127.0.0.1"
     echo "mysqlx = OFF"
@@ -149,8 +149,8 @@ MEM_MB=${SKIFF_MEM_MB:-$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)}
         [ "$BUFFER" -le 8192 ] || BUFFER=8192
         echo "innodb_buffer_pool_size = ${BUFFER}M"
     fi
-} > /etc/mysql/mysql.conf.d/zz-skiff.cnf
-cat /etc/mysql/mysql.conf.d/zz-skiff.cnf
+} > /etc/mysql/mysql.conf.d/zz-tinykeel.cnf
+cat /etc/mysql/mysql.conf.d/zz-tinykeel.cnf
 
 service mysql restart
 for i in $(seq 1 30); do
@@ -256,11 +256,11 @@ set_env DB_HOST 127.0.0.1
 set_env DB_PORT %[2]s
 set_env DB_DATABASE %[3]s
 set_env DB_USERNAME %[4]s
-set_env DB_PASSWORD "$SKIFF_DB_PASSWORD"
+set_env DB_PASSWORD "$TINYKEEL_DB_PASSWORD"
 echo "DB_CONNECTION=%[1]s, DB_DATABASE=%[3]s, DB_USERNAME=%[4]s"
 `, conn, port, spec.Name, spec.User)
 	} else {
-		keys = fmt.Sprintf(`set_env DATABASE_URL "%[1]s://%[3]s:$SKIFF_DB_PASSWORD@127.0.0.1:%[2]s/%[4]s"
+		keys = fmt.Sprintf(`set_env DATABASE_URL "%[1]s://%[3]s:$TINYKEEL_DB_PASSWORD@127.0.0.1:%[2]s/%[4]s"
 echo "DATABASE_URL=%[1]s://%[3]s:…@127.0.0.1:%[2]s/%[4]s"
 `, scheme, port, spec.User, spec.Name)
 		if site.IsRust() {
@@ -270,7 +270,7 @@ echo "DATABASE_URL=%[1]s://%[3]s:…@127.0.0.1:%[2]s/%[4]s"
 	}
 	script := locate(site.Domain) + setEnvFn + keys + configCache
 	// The password is passed in the environment, not the script, so it isn't logged.
-	opt := executor.Options{User: SiteUser, Env: []string{"SKIFF_DB_PASSWORD=" + spec.Password}}
+	opt := executor.Options{User: SiteUser, Env: []string{"TINYKEEL_DB_PASSWORD=" + spec.Password}}
 	if err := d.run(ctx, w, withPHP(site.PHPVersion, script), opt); err != nil {
 		return fmt.Errorf("update .env: %w", err)
 	}

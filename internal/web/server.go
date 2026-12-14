@@ -1,4 +1,4 @@
-// Package web is Skiff's HTTP panel: server-rendered pages, no build step.
+// Package web is TinyKeel's HTTP panel: server-rendered pages, no build step.
 package web
 
 import (
@@ -22,11 +22,11 @@ import (
 	"sync"
 	"time"
 
-	"skiff/internal/executor"
-	"skiff/internal/github"
-	"skiff/internal/jobs"
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/github"
+	"tinykeel/internal/jobs"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 //go:embed templates static
@@ -58,7 +58,7 @@ type Config struct {
 	Version    string
 
 	// ManageNginx lets the panel fix up this machine's Nginx when it starts
-	// (adding the catch-all server). Only "skiff serve" sets it, so tests and
+	// (adding the catch-all server). Only "tinykeel serve" sets it, so tests and
 	// tools never touch the Nginx of the machine they happen to run on.
 	ManageNginx bool
 
@@ -81,7 +81,7 @@ type Server struct {
 	setupMu    sync.Mutex
 	setupToken string
 
-	proxySecret string // the panel proxy's X-Skiff-Proxy value
+	proxySecret string // the panel proxy's X-TinyKeel-Proxy value
 	twofa       *twoFA
 
 	repoMu    sync.Mutex
@@ -104,7 +104,7 @@ type Server struct {
 }
 
 // panelHTTPSDomain returns the panel's HTTPS domain, or "". It is cached for a
-// few seconds so the CLI ("skiff reset-panel-domain") takes effect without a restart.
+// few seconds so the CLI ("tinykeel reset-panel-domain") takes effect without a restart.
 func (s *Server) panelHTTPSDomain() string {
 	s.panelMu.Lock()
 	defer s.panelMu.Unlock()
@@ -354,7 +354,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		// Until then the panel's own port speaks HTTPS (self-signed); plain
-		// HTTP is for local clients only (SSH tunnels, Skiff's Nginx proxy).
+		// HTTP is for local clients only (SSH tunnels, TinyKeel's Nginx proxy).
 		if r.TLS == nil {
 			http.Redirect(w, r, "https://"+r.Host+r.URL.RequestURI(), http.StatusTemporaryRedirect)
 			return
@@ -379,7 +379,7 @@ func (s *Server) needsSetup() bool {
 	s.setupMu.Lock()
 	defer s.setupMu.Unlock()
 	if s.setupToken != "" {
-		// Follow the file in case "skiff reset-admin" replaced the token.
+		// Follow the file in case "tinykeel reset-admin" replaced the token.
 		if b, err := os.ReadFile(s.setupTokenPath()); err == nil && len(strings.TrimSpace(string(b))) >= 16 {
 			s.setupToken = strings.TrimSpace(string(b))
 		}
@@ -389,7 +389,7 @@ func (s *Server) needsSetup() bool {
 	if err != nil || n > 0 {
 		return false
 	}
-	// Reuse a token already on disk (e.g. written by "skiff reset-admin").
+	// Reuse a token already on disk (e.g. written by "tinykeel reset-admin").
 	if b, err := os.ReadFile(s.setupTokenPath()); err == nil && len(strings.TrimSpace(string(b))) >= 16 {
 		s.setupToken = strings.TrimSpace(string(b))
 	} else {
@@ -542,19 +542,19 @@ func sitePageFor(sess store.Session, site store.Site, nav, crumb string, data an
 }
 
 func (s *Server) render(w http.ResponseWriter, r *http.Request, name string, status int, p page) {
-	if c, err := r.Cookie("skiff_flash"); err == nil {
+	if c, err := r.Cookie("tinykeel_flash"); err == nil {
 		if v, err := url.QueryUnescape(c.Value); err == nil && p.Flash.Msg == "" {
 			kind, msg, _ := strings.Cut(v, ":")
 			p.Flash = flash{Kind: kind, Msg: msg}
 		}
-		http.SetCookie(w, &http.Cookie{Name: "skiff_flash", Path: "/", MaxAge: -1})
+		http.SetCookie(w, &http.Cookie{Name: "tinykeel_flash", Path: "/", MaxAge: -1})
 	}
 	p.DryRun = s.cfg.DryRun
 	// The theme picked in the account menu (app.js sets the cookie), so the
 	// page arrives in it without a flash.
 	// Dark unless Light or System was picked.
 	p.Theme, p.ThemeChoice = "dark", "dark"
-	if c, err := r.Cookie("skiff_theme"); err == nil {
+	if c, err := r.Cookie("tinykeel_theme"); err == nil {
 		switch c.Value {
 		case "light":
 			p.Theme, p.ThemeChoice = "light", "light"
@@ -610,7 +610,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, name string, sta
 
 func setFlash(w http.ResponseWriter, kind, msg string) {
 	http.SetCookie(w, &http.Cookie{
-		Name: "skiff_flash", Value: url.QueryEscape(kind + ":" + msg),
+		Name: "tinykeel_flash", Value: url.QueryEscape(kind + ":" + msg),
 		Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 60,
 	})
 }
