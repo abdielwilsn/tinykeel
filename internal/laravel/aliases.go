@@ -6,9 +6,9 @@ import (
 	"io"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
+	"tinykeel/internal/store"
 )
 
 // Domain aliases: other domains of a site. An alias either serves the site
@@ -19,7 +19,7 @@ import (
 //     (the one with its locations: the HTTPS block once there's a
 //     certificate), so they get exactly the same configuration.
 //   - Redirects, and the plain-HTTP side of served aliases on an HTTPS site,
-//     live in a file of their own that Skiff rewrites whenever the aliases
+//     live in a file of their own that TinyKeel rewrites whenever the aliases
 //     change: AliasesConfigPath.
 //   - With HTTPS, the site's certificate covers every alias too (one
 //     certificate, named after the site's domain).
@@ -27,7 +27,7 @@ import (
 // MaxAliases bounds a site's aliases.
 const MaxAliases = 20
 
-// AliasesConfigPath is the Nginx config Skiff writes for a site's aliases.
+// AliasesConfigPath is the Nginx config TinyKeel writes for a site's aliases.
 func AliasesConfigPath(domain string) string { return NginxConfigPath(domain) + ".aliases" }
 func aliasesEnabledPath(domain string) string {
 	return nginxEnabledPath(domain) + ".aliases"
@@ -41,7 +41,7 @@ func AliasesConfig(site store.Site) string {
 		return ""
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "# Managed by Skiff: the other domains of %s. Rewritten whenever they change.\n", site.Domain)
+	fmt.Fprintf(&b, "# Managed by TinyKeel: the other domains of %s. Rewritten whenever they change.\n", site.Domain)
 	block := func(listen []string, names []string, extra, target string) {
 		b.WriteString("server {\n")
 		for _, l := range listen {
@@ -141,7 +141,7 @@ ALIASES=%[2]s
 ENABLED=%[3]s
 PRIMARY=%[4]s
 NAMES=%[5]s
-export SKIFF_ALIASES="$(cat)"
+export TINYKEEL_ALIASES="$(cat)"
 [ -f "$CONF" ] || { echo "No Nginx config yet; the aliases are added on the first deploy."; exit 0; }
 BAK="$(mktemp)"; ABAK="$(mktemp)"; TMP="$(mktemp)"
 trap 'rm -f "$BAK" "$ABAK" "$TMP"' EXIT
@@ -150,8 +150,8 @@ HAD_ALIASES=no
 if [ -f "$ALIASES" ]; then cp "$ALIASES" "$ABAK"; HAD_ALIASES=yes; fi
 `+servedNamesScript+` > "$TMP"
 cmp -s "$TMP" "$CONF" || cat "$TMP" > "$CONF"
-if [ -n "$SKIFF_ALIASES" ]; then
-    printf '%%s\n' "$SKIFF_ALIASES" > "$ALIASES"
+if [ -n "$TINYKEEL_ALIASES" ]; then
+    printf '%%s\n' "$TINYKEEL_ALIASES" > "$ALIASES"
     ln -sfn "$ALIASES" "$ENABLED"
 else
     rm -f "$ENABLED" "$ALIASES"
@@ -165,7 +165,7 @@ fi
 service nginx reload
 served="$(grep -m1 -E "^[[:space:]]*server_name[[:space:]]+$(printf '%%s' "$PRIMARY" | sed 's/[.]/[.]/g')([[:space:];]|$)" "$CONF" | sed -E 's/^[[:space:]]*server_name[[:space:]]+//; s/;.*//')"
 echo "Serving: ${served:-$PRIMARY}"
-[ -z "$SKIFF_ALIASES" ] || echo "Redirects and HTTP for the other domains: $ALIASES"`,
+[ -z "$TINYKEEL_ALIASES" ] || echo "Redirects and HTTP for the other domains: $ALIASES"`,
 		q(NginxConfigPath(site.Domain)), q(AliasesConfigPath(site.Domain)), q(aliasesEnabledPath(site.Domain)),
 		q(site.Domain), q(strings.Join(site.ServedAliases(), " ")))
 	return d.run(ctx, w, script, executor.Options{Stdin: strings.NewReader(AliasesConfig(site))})

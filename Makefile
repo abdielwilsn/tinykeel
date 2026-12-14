@@ -6,16 +6,16 @@ GO_IMAGE := golang:1.26
 
 # Binary for this machine.
 build:
-	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/skiff ./cmd/skiff
+	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/tinykeel ./cmd/tinykeel
 
 # Static Linux binaries for servers.
 release:
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/skiff-linux-amd64 ./cmd/skiff
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/skiff-linux-arm64 ./cmd/skiff
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/tinykeel-linux-amd64 ./cmd/tinykeel
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/tinykeel-linux-arm64 ./cmd/tinykeel
 
 # Run the panel locally without touching your machine: commands are printed, not run.
 dev:
-	go run ./cmd/skiff serve --dry-run --addr 127.0.0.1:8090 --data ./.data
+	go run ./cmd/tinykeel serve --dry-run --addr 127.0.0.1:8090 --data ./.data
 
 test:
 	go test ./...

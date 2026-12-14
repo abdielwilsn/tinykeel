@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 // Environments. A production site can have other environments (staging,
@@ -56,7 +56,7 @@ type environmentsData struct {
 	Name, Domain, Branch string
 	CopyEnv              bool
 	Error                string
-	Database             *store.Database // production's Skiff-managed database, if any
+	Database             *store.Database // production's TinyKeel-managed database, if any
 	EngineReady          bool            // its engine is installed, so the environment gets its own
 }
 
@@ -220,7 +220,7 @@ func (s *Server) newEnvironment(prod store.Site, name, domain, branch string, co
 	}
 	env.ID = id
 
-	// A site whose database Skiff manages gets a separate one, so the
+	// A site whose database TinyKeel manages gets a separate one, so the
 	// environment's migrations and test data never touch production's.
 	var ownDB string
 	if pdb, err := s.st.DatabaseForSite(prod.ID); err == nil && s.engineInstalled(pdb.Engine) {
@@ -322,7 +322,7 @@ func (s *Server) promote(w http.ResponseWriter, r *http.Request, _ store.Session
 	case live == nil:
 		setFlash(w, "err", site.Domain+" has nothing live to promote yet. Deploy it first.")
 	case live.Commit == "":
-		setFlash(w, "err", "This release was built before Skiff recorded full commits. Deploy "+site.Domain+" once more, then promote it.")
+		setFlash(w, "err", "This release was built before TinyKeel recorded full commits. Deploy "+site.Domain+" once more, then promote it.")
 	case want != "" && want != live.Commit:
 		setFlash(w, "err", site.Domain+" was deployed again since you loaded the page. Check what it runs now, then promote again.")
 	}

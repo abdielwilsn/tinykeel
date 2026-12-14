@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 func TestDBNameFor(t *testing.T) {
@@ -111,7 +111,7 @@ func TestPasswordsStayOutOfScriptsAndLogs(t *testing.T) {
 	if !strings.Contains(rec.stdin[0], "IDENTIFIED BY '"+spec.Password+"'") {
 		t.Error("CREATE USER should receive the password over stdin")
 	}
-	if !strings.Contains(strings.Join(rec.env[1], "\n"), "SKIFF_DB_PASSWORD="+spec.Password) {
+	if !strings.Contains(strings.Join(rec.env[1], "\n"), "TINYKEEL_DB_PASSWORD="+spec.Password) {
 		t.Error(".env update should receive the password through the environment")
 	}
 	for _, host := range []string{"'shop'@'localhost'", "'shop'@'127.0.0.1'"} {

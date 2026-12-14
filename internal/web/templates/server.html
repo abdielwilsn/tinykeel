@@ -27,7 +27,7 @@
 </div>
 
 <section class="section">
-  <div class="section-head"><h2>Last 24 hours</h2><span class="hint">Sampled every minute since Skiff started{{if lt $d.Samples 3}}; the charts fill in as samples come in{{end}}.</span></div>
+  <div class="section-head"><h2>Last 24 hours</h2><span class="hint">Sampled every minute since TinyKeel started{{if lt $d.Samples 3}}; the charts fill in as samples come in{{end}}.</span></div>
   <div class="charts">
   {{range $d.Charts}}
     <figure class="card chart-card">
@@ -109,7 +109,7 @@
       <label class="check">
         <input type="checkbox" name="opcache" value="1" {{if .Current.OPcacheFrozen}}checked{{end}}>
         <span>Don't check PHP files for changes (OPcache)
-          <span class="field-hint">Saves PHP checking every cached file on each request. Code then changes only when PHP-FPM reloads, which Skiff does on every deploy, rollback, <code>.env</code> save and command. Leave it off if you edit PHP files on the server by hand.</span>
+          <span class="field-hint">Saves PHP checking every cached file on each request. Code then changes only when PHP-FPM reloads, which TinyKeel does on every deploy, rollback, <code>.env</code> save and command. Leave it off if you edit PHP files on the server by hand.</span>
         </span>
       </label>
     </div>

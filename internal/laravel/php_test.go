@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 func TestPHPVersions(t *testing.T) {
@@ -18,7 +18,7 @@ func TestPHPVersions(t *testing.T) {
 			t.Errorf("ValidPHP(%q) = true", bad)
 		}
 	}
-	if got := withPHP("8.4", "php -v"); !strings.HasPrefix(got, "export PATH=/opt/skiff/php/8.4:$PATH\n") {
+	if got := withPHP("8.4", "php -v"); !strings.HasPrefix(got, "export PATH=/opt/tinykeel/php/8.4:$PATH\n") {
 		t.Errorf("withPHP = %q", got)
 	}
 	if got := withPHP("bogus", "php -v"); got != "php -v" {
@@ -36,7 +36,7 @@ func TestScriptsHaveNoLeftoverPlaceholders(t *testing.T) {
 		}
 	}
 	s := ensurePHPScript("8.2")
-	for _, want := range []string{"php8.2-fpm", "/run/php/php8.2-fpm-skiff.sock", "/opt/skiff/php/8.2", "packages.sury.org/php/ ${code} main", "rm -f $OLD_PPA"} {
+	for _, want := range []string{"php8.2-fpm", "/run/php/php8.2-fpm-tinykeel.sock", "/opt/tinykeel/php/8.2", "packages.sury.org/php/ ${code} main", "rm -f $OLD_PPA"} {
 		if !strings.Contains(s, want) {
 			t.Errorf("ensure-php script for 8.2 missing %q", want)
 		}
@@ -57,16 +57,16 @@ func TestDeployUsesSitePHP(t *testing.T) {
 	}
 	all := strings.Join(rec.scripts, "\n----\n")
 	for _, want := range []string{
-		`PHP="8.4"`,                            // installs 8.4 if missing
-		"export PATH=/opt/skiff/php/8.4:$PATH", // deploy script runs on 8.4
-		"unix:/run/php/php8.4-fpm-skiff.sock",  // nginx socket follows the version
+		`PHP="8.4"`, // installs 8.4 if missing
+		"export PATH=/opt/tinykeel/php/8.4:$PATH", // deploy script runs on 8.4
+		"unix:/run/php/php8.4-fpm-tinykeel.sock",  // nginx socket follows the version
 		"service php8.4-fpm reload",
 	} {
 		if !strings.Contains(all, want) {
 			t.Errorf("deploy scripts missing %q", want)
 		}
 	}
-	if !strings.Contains(strings.Join(rec.stdin, "\n"), "fastcgi_pass unix:/run/php/php8.4-fpm-skiff.sock") {
+	if !strings.Contains(strings.Join(rec.stdin, "\n"), "fastcgi_pass unix:/run/php/php8.4-fpm-tinykeel.sock") {
 		t.Error("new Nginx config should use the site's PHP socket")
 	}
 }

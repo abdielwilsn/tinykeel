@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"skiff/internal/laravel"
-	"skiff/internal/notify"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/notify"
+	"tinykeel/internal/store"
 )
 
 // sitePost calls a site handler with a form and returns the redirect and
@@ -33,7 +33,7 @@ func postSite(t *testing.T, h func(http.ResponseWriter, *http.Request, store.Ses
 	h(w, r, store.Session{Username: "admin"})
 	flash := ""
 	for _, c := range w.Result().Cookies() {
-		if c.Name == "skiff_flash" {
+		if c.Name == "tinykeel_flash" {
 			flash, _ = url.QueryUnescape(c.Value)
 		}
 	}
@@ -93,7 +93,7 @@ func TestHandAddedNamesAreKept(t *testing.T) {
 	s, f := newFakeServer(t)
 	site := laravelSiteWithDatabases(t, s)
 	f.respond = func(script string, w io.Writer) bool {
-		if strings.Contains(script, "location[[:space:]]/) main = 1") && strings.Contains(script, "print line\n    }\n    n = 0") && !strings.Contains(script, "SKIFF_ALIASES") {
+		if strings.Contains(script, "location[[:space:]]/) main = 1") && strings.Contains(script, "print line\n    }\n    n = 0") && !strings.Contains(script, "TINYKEEL_ALIASES") {
 			io.WriteString(w, "app.example.com krave.example.com\n")
 			return true
 		}
@@ -286,7 +286,7 @@ func TestSecurityPageAndPorts(t *testing.T) {
 	s, f := newFakeServer(t)
 	f.respond = func(script string, w io.Writer) bool {
 		if strings.Contains(script, "ufwstatus=") {
-			io.WriteString(w, "ssh=22\nssh=2222\nufw=installed\nufwstatus=active\nrule=22/tcp ALLOW Anywhere # skiff: SSH\nfail2ban=on\njail=sshd|1|4|203.0.113.9 198.51.100.7\nautoupdates=on\n")
+			io.WriteString(w, "ssh=22\nssh=2222\nufw=installed\nufwstatus=active\nrule=22/tcp ALLOW Anywhere # tinykeel: SSH\nfail2ban=on\njail=sshd|1|4|203.0.113.9 198.51.100.7\nautoupdates=on\n")
 			return true
 		}
 		return false

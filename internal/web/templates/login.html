@@ -2,7 +2,7 @@
 <div class="auth">
   <div class="auth-head">
     {{template "logo"}}
-    <h1>Log in to Skiff</h1>
+    <h1>Log in to TinyKeel</h1>
     <p>Manage the sites on this server.</p>
   </div>
   {{with .Data.Error}}{{template "flash" (dict "Kind" "err" "Msg" .)}}{{end}}
@@ -17,6 +17,6 @@
       <button class="btn primary">Continue</button>
     </div>
   </form>
-  <p class="hint auth-foot">Forgot it? Run <code>sudo skiff reset-admin</code> on the server.</p>
+  <p class="hint auth-foot">Forgot it? Run <code>sudo tinykeel reset-admin</code> on the server.</p>
 </div>
 {{end}}

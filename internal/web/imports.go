@@ -17,8 +17,8 @@ import (
 	"syscall"
 	"time"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 // Importing a database from a file: uploaded in the browser, or copied to

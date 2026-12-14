@@ -1,28 +1,28 @@
 #!/usr/bin/env bash
-# Install or update Skiff on an Ubuntu server.
+# Install or update TinyKeel on an Ubuntu server.
 #
-#   curl -fsSL https://raw.githubusercontent.com/abdielwilsn/skiff/main/scripts/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/abdielwilsn/tinykeel/main/scripts/install.sh | sudo bash
 #
 # Run the same command again to update to the latest release. Options:
 #
 #   ... | sudo bash -s -- --version v0.2.0   install a specific release
 #   ... | sudo bash -s -- --port 9000        panel port for a fresh install (default 8090)
-#   sudo bash install.sh ./dist/skiff-linux-amd64   install a locally built binary
+#   sudo bash install.sh ./dist/tinykeel-linux-amd64   install a locally built binary
 #
-# Your data (/var/lib/skiff) and an existing service file are kept on update.
+# Your data (/var/lib/tinykeel) and an existing service file are kept on update.
 set -euo pipefail
 
-REPO="abdielwilsn/skiff"
-BIN=/usr/local/bin/skiff
-DATA=/var/lib/skiff
-UNIT=/etc/systemd/system/skiff.service
+REPO="abdielwilsn/tinykeel"
+BIN=/usr/local/bin/tinykeel
+DATA=/var/lib/tinykeel
+UNIT=/etc/systemd/system/tinykeel.service
 TMP="" # download dir, removed on exit (global so the EXIT trap can see it)
 
 say()  { printf '\033[1m==>\033[0m %s\n' "$*"; }
 fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 
 main() {
-    local version="${SKIFF_VERSION:-latest}" port="${SKIFF_PORT:-8090}" local_bin=""
+    local version="${TINYKEEL_VERSION:-latest}" port="${TINYKEEL_PORT:-8090}" local_bin=""
     while [ $# -gt 0 ]; do
         case "$1" in
             --version) version="${2:?--version needs a value, e.g. v0.2.0}"; shift 2 ;;
@@ -47,55 +47,55 @@ main() {
     if [ -n "$local_bin" ]; then
         [ -f "$local_bin" ] || fail "no such file: $local_bin"
         say "Using local binary $local_bin"
-        cp "$local_bin" "$TMP/skiff"
+        cp "$local_bin" "$TMP/tinykeel"
     else
         download "$version" "$arch" "$TMP"
     fi
-    chmod 0755 "$TMP/skiff"
+    chmod 0755 "$TMP/tinykeel"
     local new_version
-    new_version="$("$TMP/skiff" version)" || fail "the downloaded binary doesn't run on this machine"
+    new_version="$("$TMP/tinykeel" version)" || fail "the downloaded binary doesn't run on this machine"
 
     local old_version=""
     if [ -x "$BIN" ]; then
         old_version="$("$BIN" version 2>/dev/null || echo unknown)"
     fi
-    if [ -n "$old_version" ] && [ "$old_version" = "$new_version" ] && [ -z "$local_bin" ] && [ -z "${SKIFF_FORCE:-}" ]; then
-        say "Skiff $new_version is already installed and up to date."
+    if [ -n "$old_version" ] && [ "$old_version" = "$new_version" ] && [ -z "$local_bin" ] && [ -z "${TINYKEEL_FORCE:-}" ]; then
+        say "TinyKeel $new_version is already installed and up to date."
         exit 0
     fi
 
-    # Atomic replace: a running Skiff keeps its old file until it restarts.
-    say "Installing Skiff $new_version to $BIN"
-    install -m 0755 "$TMP/skiff" "$BIN.new"
+    # Atomic replace: a running TinyKeel keeps its old file until it restarts.
+    say "Installing TinyKeel $new_version to $BIN"
+    install -m 0755 "$TMP/tinykeel" "$BIN.new"
     mv -f "$BIN.new" "$BIN"
     install -d -m 0700 "$DATA"
 
     if [ ! -d /run/systemd/system ]; then
         say "systemd isn't running here, so no service was set up."
-        echo "Start Skiff yourself with: $BIN serve --addr :$port --data $DATA"
+        echo "Start TinyKeel yourself with: $BIN serve --addr :$port --data $DATA"
         exit 0
     fi
 
     if [ ! -f "$UNIT" ]; then
-        say "Creating the skiff service (port $port)"
+        say "Creating the tinykeel service (port $port)"
         write_unit "$port"
         open_firewall "$port"
     fi
     systemctl daemon-reload
-    systemctl enable skiff >/dev/null 2>&1
-    systemctl restart skiff
+    systemctl enable tinykeel >/dev/null 2>&1
+    systemctl restart tinykeel
 
     local i
     for i in $(seq 1 20); do
-        systemctl is-active --quiet skiff && break
+        systemctl is-active --quiet tinykeel && break
         sleep 0.5
     done
-    systemctl is-active --quiet skiff || fail "the service didn't start; see: journalctl -u skiff -n 50"
+    systemctl is-active --quiet tinykeel || fail "the service didn't start; see: journalctl -u tinykeel -n 50"
     sleep 1
 
     echo
     if [ -n "$old_version" ]; then
-        say "Updated Skiff: $old_version -> $new_version"
+        say "Updated TinyKeel: $old_version -> $new_version"
         echo "Your sites, settings and login are unchanged. Reload the panel in your browser."
         local ufp
         ufp="$("$BIN" tls-fingerprint --data "$DATA" 2>/dev/null || true)"
@@ -110,7 +110,7 @@ main() {
     ip="$(hostname -I 2>/dev/null | awk '{print $1}')"
     ip="${ip:-<server-ip>}"
     port="$(grep -oE -- '--addr [^ ]*:[0-9]+' "$UNIT" | grep -oE '[0-9]+$' || echo "$port")"
-    say "Skiff $new_version is running."
+    say "TinyKeel $new_version is running."
     local fp
     fp="$("$BIN" tls-fingerprint --data "$DATA" 2>/dev/null || true)"
     if [ -f "$DATA/setup-token" ]; then
@@ -126,39 +126,39 @@ main() {
     echo "Or skip the warning with an SSH tunnel: ssh -L $port:localhost:$port root@$ip"
     echo "and open http://localhost:$port instead."
     echo "After setup, give the panel a domain under Settings -> Panel address & HTTPS."
-    echo "Update later by running this same command again. Logs: journalctl -u skiff -f"
+    echo "Update later by running this same command again. Logs: journalctl -u tinykeel -f"
 }
 
 download() {
     local version="$1" arch="$2" dir="$3" base
     command -v curl >/dev/null 2>&1 || fail "curl is required"
     command -v sha256sum >/dev/null 2>&1 || fail "sha256sum is required"
-    if [ -n "${SKIFF_DOWNLOAD_BASE:-}" ]; then
-        base="$SKIFF_DOWNLOAD_BASE"
+    if [ -n "${TINYKEEL_DOWNLOAD_BASE:-}" ]; then
+        base="$TINYKEEL_DOWNLOAD_BASE"
     elif [ "$version" = "latest" ]; then
         base="https://github.com/$REPO/releases/latest/download"
     else
         base="https://github.com/$REPO/releases/download/$version"
     fi
-    local file="skiff-linux-$arch"
+    local file="tinykeel-linux-$arch"
     say "Downloading $file ($version)"
     curl -fsSL --retry 4 --retry-all-errors --retry-delay 2 -o "$dir/$file" "$base/$file" || fail "download failed: $base/$file"
     curl -fsSL --retry 4 --retry-all-errors --retry-delay 2 -o "$dir/SHA256SUMS" "$base/SHA256SUMS" || fail "download failed: $base/SHA256SUMS"
     say "Verifying checksum"
     (cd "$dir" && grep " $file\$" SHA256SUMS | sha256sum -c --quiet -) || fail "checksum mismatch for $file; not installing"
-    mv "$dir/$file" "$dir/skiff"
+    mv "$dir/$file" "$dir/tinykeel"
 }
 
 write_unit() {
     cat > "$UNIT" <<UNIT
 [Unit]
-Description=Skiff server panel
+Description=TinyKeel server panel
 After=network-online.target
 Wants=network-online.target
 
 [Service]
-# Skiff installs packages and manages Nginx, PHP-FPM and the site user, so it
-# runs as root. Sites themselves run as the unprivileged "skiff" user.
+# TinyKeel installs packages and manages Nginx, PHP-FPM and the site user, so it
+# runs as root. Sites themselves run as the unprivileged "tinykeel" user.
 User=root
 ExecStart=$BIN serve --addr :$1 --data $DATA
 Restart=on-failure

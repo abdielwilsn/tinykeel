@@ -75,7 +75,7 @@
         <div class="list-side">
           <a class="btn small ghost" href="/backups/{{.ID}}/download">Download</a>
           <form method="post" action="/backups/{{.ID}}/restore"
-                data-confirm="Restore {{.Label}} to how it was {{.CreatedAt.Format "Jan 2, 15:04"}}? Everything written to this database since then is replaced. Skiff takes a safety backup of the current data first.">
+                data-confirm="Restore {{.Label}} to how it was {{.CreatedAt.Format "Jan 2, 15:04"}}? Everything written to this database since then is replaced. TinyKeel takes a safety backup of the current data first.">
             <input type="hidden" name="csrf" value="{{$csrf}}">
             <button class="btn small">Restore</button>
           </form>
@@ -107,7 +107,7 @@
     <div class="card-body stack">
       <div>
         <h2>Schedule</h2>
-        <p class="muted">MySQL is dumped with <code>mysqldump --single-transaction</code>, PostgreSQL with <code>pg_dump</code>, and SQLite copied with <code>.backup</code>, so apps keep running while backups are taken. Files are gzipped into <code>/var/backups/skiff</code>, readable by root only.</p>
+        <p class="muted">MySQL is dumped with <code>mysqldump --single-transaction</code>, PostgreSQL with <code>pg_dump</code>, and SQLite copied with <code>.backup</code>, so apps keep running while backups are taken. Files are gzipped into <code>/var/backups/tinykeel</code>, readable by root only.</p>
       </div>
       <label class="check">
         <input type="checkbox" name="enabled" value="1" {{if $d.Settings.Enabled}}checked{{end}}>
@@ -166,7 +166,7 @@
           <input type="password" name="secret_key" {{if $d.S3Secret}}placeholder="Saved; leave blank to keep"{{else}}required{{end}} autocomplete="new-password">
         </label>
         <label class="full"><span>Folder <span class="subtle">(optional)</span></span>
-          <input name="prefix" value="{{if $d.S3.Endpoint}}{{$d.S3.Prefix}}{{else}}skiff{{end}}" placeholder="skiff" spellcheck="false" autocomplete="off">
+          <input name="prefix" value="{{if $d.S3.Endpoint}}{{$d.S3.Prefix}}{{else}}tinykeel{{end}}" placeholder="tinykeel" spellcheck="false" autocomplete="off">
           <span class="field-hint">Files go to <code>&lt;folder&gt;/&lt;server&gt;/&lt;database&gt;/</code>, so several servers can share a bucket.</span>
         </label>
       </div>

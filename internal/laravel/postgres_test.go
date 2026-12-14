@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 func TestPostgresDatabases(t *testing.T) {
@@ -38,12 +38,12 @@ func TestPostgresDatabases(t *testing.T) {
 	if err := d.WriteDatabaseEnv(ctx, &log, store.Site{Domain: "dj.example.com", Kind: store.KindPython}, spec); err != nil {
 		t.Fatal(err)
 	}
-	if s := rec.scripts[2]; !strings.Contains(s, `set_env DATABASE_URL "postgres://shop:$SKIFF_DB_PASSWORD@127.0.0.1:5432/shop"`) || strings.Contains(s, "DB_CONNECTION") {
+	if s := rec.scripts[2]; !strings.Contains(s, `set_env DATABASE_URL "postgres://shop:$TINYKEEL_DB_PASSWORD@127.0.0.1:5432/shop"`) || strings.Contains(s, "DB_CONNECTION") {
 		t.Errorf("python env script: %s", s)
 	}
 	mysql := DBSpec{Name: "shop", User: "shop", Password: pw}
 	_ = d.WriteDatabaseEnv(ctx, &log, store.Site{Domain: "n.example.com", Kind: store.KindNode}, mysql)
-	if s := rec.scripts[3]; !strings.Contains(s, "mysql://shop:$SKIFF_DB_PASSWORD@127.0.0.1:3306/shop") {
+	if s := rec.scripts[3]; !strings.Contains(s, "mysql://shop:$TINYKEEL_DB_PASSWORD@127.0.0.1:3306/shop") {
 		t.Errorf("node env script: %s", s)
 	}
 
@@ -94,7 +94,7 @@ func TestRedis(t *testing.T) {
 	if err := d.InstallRedis(ctx, &log, pw); err != nil {
 		t.Fatal(err)
 	}
-	if s := rec.scripts[0]; !strings.Contains(s, "requirepass $SKIFF_REDIS_PASSWORD") || !strings.Contains(s, "bind 127.0.0.1") || strings.Contains(s, pw) {
+	if s := rec.scripts[0]; !strings.Contains(s, "requirepass $TINYKEEL_REDIS_PASSWORD") || !strings.Contains(s, "bind 127.0.0.1") || strings.Contains(s, pw) {
 		t.Errorf("install script: %s", s)
 	}
 	lara := store.Site{Domain: "app.example.com", Kind: store.KindLaravel, PHPVersion: "8.4"}
@@ -110,7 +110,7 @@ func TestRedis(t *testing.T) {
 		t.Error("drivers changed without asking")
 	}
 	_ = d.WriteRedisEnv(ctx, &log, store.Site{Domain: "n.example.com", Kind: store.KindNode}, pw, true)
-	if s := rec.scripts[3]; !strings.Contains(s, `set_env REDIS_URL "redis://default:$SKIFF_REDIS_PASSWORD@127.0.0.1:6379/0"`) || strings.Contains(s, "REDIS_PREFIX") {
+	if s := rec.scripts[3]; !strings.Contains(s, `set_env REDIS_URL "redis://default:$TINYKEEL_REDIS_PASSWORD@127.0.0.1:6379/0"`) || strings.Contains(s, "REDIS_PREFIX") {
 		t.Errorf("node redis env: %s", s)
 	}
 

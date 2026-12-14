@@ -28,7 +28,7 @@ jobs:
         run: |
           make release VERSION="$VERSION"
           cp scripts/install.sh dist/install.sh
-          cd dist && sha256sum skiff-linux-amd64 skiff-linux-arm64 install.sh > SHA256SUMS
+          cd dist && sha256sum tinykeel-linux-amd64 tinykeel-linux-arm64 install.sh > SHA256SUMS
           cat SHA256SUMS
 
       - name: Publish
@@ -36,5 +36,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" dist/skiff-linux-amd64 dist/skiff-linux-arm64 dist/install.sh dist/SHA256SUMS \
-            --title "Skiff $TAG" --generate-notes --verify-tag
+          gh release create "$TAG" dist/tinykeel-linux-amd64 dist/tinykeel-linux-arm64 dist/install.sh dist/SHA256SUMS \
+            --title "TinyKeel $TAG" --generate-notes --verify-tag

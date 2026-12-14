@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"skiff/internal/github"
-	"skiff/internal/store"
+	"tinykeel/internal/github"
+	"tinykeel/internal/store"
 )
 
 // Organizations that restrict OAuth apps hide their repositories until an

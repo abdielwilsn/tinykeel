@@ -6,12 +6,12 @@ import (
 	"io"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 // Rust apps are compiled on the server with the stable toolchain, installed by
-// rustup (checksum-verified) into /opt/skiff/rust the first time a Rust site
+// rustup (checksum-verified) into /opt/tinykeel/rust the first time a Rust site
 // deploys and updated at most once a week. The toolchain is root-owned; sites
 // only read it, and run its cargo and rustc directly rather than through
 // rustup's proxies, so a rust-toolchain.toml in a repository can't make the
@@ -24,10 +24,10 @@ import (
 //
 // Laravel Rust (https://laravel.com/rust) apps are Rust apps whose Cargo.toml
 // depends on laravel-rust: their binary also runs migrate, queue:work and
-// schedule:run, which Skiff wires up like Laravel's.
+// schedule:run, which TinyKeel wires up like Laravel's.
 
 const (
-	rustDir     = "/opt/skiff/rust"
+	rustDir     = "/opt/tinykeel/rust"
 	rustupHome  = rustDir + "/rustup"
 	rustBin     = rustDir + "/bin" // link to the stable toolchain's bin/
 	rustCargo   = rustDir + "/cargo"
@@ -130,10 +130,10 @@ fi
 mkdir -p "$CARGO_HOME" "$CARGO_TARGET_DIR" 2>/dev/null || true
 # A new compiler can't reuse the old one's build cache: start it afresh.
 _rv="$(rustc --version 2>/dev/null || true)"
-if [ -n "$_rv" ] && [ -w "$CARGO_TARGET_DIR" ] && [ "$(cat "$CARGO_TARGET_DIR/.skiff-rustc" 2>/dev/null)" != "$_rv" ]; then
+if [ -n "$_rv" ] && [ -w "$CARGO_TARGET_DIR" ] && [ "$(cat "$CARGO_TARGET_DIR/.tinykeel-rustc" 2>/dev/null)" != "$_rv" ]; then
     if [ -d "$CARGO_TARGET_DIR/release" ]; then echo "Rust was updated ($_rv); rebuilding from scratch"; fi
-    find "$CARGO_TARGET_DIR" -mindepth 1 -maxdepth 1 ! -name .skiff-rustc -exec rm -rf -- {} +
-    echo "$_rv" > "$CARGO_TARGET_DIR/.skiff-rustc"
+    find "$CARGO_TARGET_DIR" -mindepth 1 -maxdepth 1 ! -name .tinykeel-rustc -exec rm -rf -- {} +
+    echo "$_rv" > "$CARGO_TARGET_DIR/.tinykeel-rustc"
 fi
 `, rustBin, siteCargo, rustTargetDir(site.Domain))
 }
@@ -149,9 +149,9 @@ func withRust(site store.Site, script string) string {
 // DefaultRustDeployScript builds the front end (if any) and the app, and
 // copies the binary to bin/app. For Laravel Rust it also runs migrations,
 // before the new release takes traffic.
-const DefaultRustDeployScript = `# Runs as the "skiff" user inside the new release, with Rust (and Node.js,
+const DefaultRustDeployScript = `# Runs as the "tinykeel" user inside the new release, with Rust (and Node.js,
 # if this site has a version) on PATH. Any failing command stops the deploy.
-# Available: $SKIFF_SITE_PATH $SKIFF_BRANCH $SKIFF_DOMAIN $SKIFF_SHARED_PATH
+# Available: $TINYKEEL_SITE_PATH $TINYKEEL_BRANCH $TINYKEEL_DOMAIN $TINYKEEL_SHARED_PATH
 #
 # $CARGO_TARGET_DIR is kept between deploys, so only what changed is
 # recompiled. The first build of a project takes a few minutes.

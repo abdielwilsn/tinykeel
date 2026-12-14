@@ -1,7 +1,7 @@
 // Package executor runs shell scripts on a server.
 //
-// Everything Skiff does to a server goes through the Executor interface. Today
-// the only real implementation runs commands on the machine Skiff is installed
+// Everything TinyKeel does to a server goes through the Executor interface. Today
+// the only real implementation runs commands on the machine TinyKeel is installed
 // on; a central multi-server panel can add an SSH (or agent) implementation
 // without touching provisioning or deployment code.
 package executor
@@ -37,7 +37,7 @@ func (Local) Run(ctx context.Context, script string, opt Options, out io.Writer)
 	name, args := "bash", []string{"-c", script}
 	if opt.User != "" && !isCurrentUser(opt.User) {
 		// runuser keeps the environment (so Env reaches the script) but sets
-		// HOME/USER for the target user. Requires root, which Skiff runs as.
+		// HOME/USER for the target user. Requires root, which TinyKeel runs as.
 		name, args = "runuser", append([]string{"-u", opt.User, "--", "bash"}, args...)
 	}
 	cmd := exec.CommandContext(ctx, name, args...)

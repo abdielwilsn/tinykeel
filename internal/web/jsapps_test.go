@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 func postNewSite(s *Server, form url.Values) *httptest.ResponseRecorder {

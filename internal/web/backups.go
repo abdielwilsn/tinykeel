@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 // Backup settings.
@@ -98,7 +98,7 @@ func backupHost() string {
 
 // ---- sources ----------------------------------------------------------------
 
-// backupSource is a database Skiff can back up.
+// backupSource is a database TinyKeel can back up.
 type backupSource struct {
 	ID         string // store.Backup.Source
 	Label      string
@@ -403,7 +403,7 @@ func (s *Server) maybeScheduleBackup(now time.Time) {
 		return
 	}
 	// Right after installing or upgrading, wait for the first scheduled time
-	// instead of backing up the moment Skiff starts.
+	// instead of backing up the moment TinyKeel starts.
 	if last == "" {
 		return
 	}

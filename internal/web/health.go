@@ -9,11 +9,11 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
-// Server health: Skiff samples CPU, memory and disk once a minute and keeps
+// Server health: TinyKeel samples CPU, memory and disk once a minute and keeps
 // the last 24 hours in memory (about 70 KB), so the Server page can chart
 // them without a database or an agent.
 

@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 // What makes a site's pages feel like that site: its own icon, the commit

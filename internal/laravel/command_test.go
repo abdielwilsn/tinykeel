@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 type optRecorder struct {
@@ -41,12 +41,12 @@ func TestRunCommand(t *testing.T) {
 		t.Error("stdin must be empty so prompts can't hang the job")
 	}
 	for _, want := range []string{
-		"SITE='/home/skiff/app.example.com'",
+		"SITE='/home/tinykeel/app.example.com'",
 		`if [ -e "$SITE/current" ]; then APP="$SITE/current"`,
 		`cd "$APP"`,
 		"set -eo pipefail",
-		"export PATH=/opt/skiff/php/8.4:$PATH",
-		"export PATH=/opt/skiff/node/24/bin:$PATH",
+		"export PATH=/opt/tinykeel/php/8.4:$PATH",
+		"export PATH=/opt/tinykeel/node/24/bin:$PATH",
 		"php artisan migrate --force\nphp artisan db:seed --force",
 	} {
 		if !strings.Contains(rec.script, want) {

@@ -3,7 +3,7 @@ package web
 import (
 	"net/http"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 // The first-run checklist on the dashboard: what makes a fresh server ready

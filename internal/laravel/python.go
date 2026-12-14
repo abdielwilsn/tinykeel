@@ -6,15 +6,15 @@ import (
 	"io"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 // Python apps use uv (https://docs.astral.sh/uv/): a single static binary that
 // installs Python versions, creates virtualenvs and installs packages, fast.
 // uv is downloaded from its GitHub release (checksum-verified) into
-// /opt/skiff/uv the first time a Python site deploys, and each Python version
-// a site picks is installed by uv into /opt/skiff/python. Both are root-owned;
+// /opt/tinykeel/uv the first time a Python site deploys, and each Python version
+// a site picks is installed by uv into /opt/tinykeel/python. Both are root-owned;
 // sites only read them. Every release gets its own .venv, so a rollback runs
 // with exactly the packages that release was built with.
 
@@ -34,12 +34,12 @@ func ValidPython(v string) bool {
 }
 
 const (
-	uvDir     = "/opt/skiff/uv"
-	pythonDir = "/opt/skiff/python"
+	uvDir     = "/opt/tinykeel/uv"
+	pythonDir = "/opt/tinykeel/python"
 )
 
 // pythonEnv is the environment every Python step runs with: uv on PATH, using
-// only the Pythons Skiff installed (never downloading as the site user).
+// only the Pythons TinyKeel installed (never downloading as the site user).
 func pythonEnv(version string) string {
 	return fmt.Sprintf(`export PATH=%s:$PATH
 export UV_PYTHON_INSTALL_DIR=%s UV_PYTHON_PREFERENCE=only-managed UV_PYTHON_DOWNLOADS=never
@@ -117,9 +117,9 @@ func (d *Deployer) EnsurePython(ctx context.Context, w io.Writer, version string
 // DefaultPythonDeployScript builds a release's virtualenv and runs Django's
 // release steps when the project is a Django app. {{SERVER}} is replaced with
 // the app server a preset needs (gunicorn or uvicorn), if any.
-const DefaultPythonDeployScript = `# Runs as the "skiff" user inside the new release, with uv and this site's
+const DefaultPythonDeployScript = `# Runs as the "tinykeel" user inside the new release, with uv and this site's
 # Python first on PATH. Any failing command stops the deploy.
-# Available: $SKIFF_SITE_PATH $SKIFF_BRANCH $SKIFF_DOMAIN $SKIFF_PYTHON
+# Available: $TINYKEEL_SITE_PATH $TINYKEEL_BRANCH $TINYKEEL_DOMAIN $TINYKEEL_PYTHON
 
 # Settings from .env (Django and friends read os.environ)
 if [ -f .env ]; then set -a; . ./.env; set +a; fi

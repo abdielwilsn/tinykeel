@@ -73,7 +73,7 @@ func TestWebhookAndSlackPayloads(t *testing.T) {
 		t.Fatalf("got %d posts", len(got))
 	}
 	slack, hook := got[0]["text"].(string), got[1]
-	if !strings.Contains(slack, "*Deploy failed: app.example.com*") || !strings.Contains(slack, "```line 1\nline 2```") || !strings.Contains(slack, "<https://panel.example.com/jobs/4|Open in Skiff>") {
+	if !strings.Contains(slack, "*Deploy failed: app.example.com*") || !strings.Contains(slack, "```line 1\nline 2```") || !strings.Contains(slack, "<https://panel.example.com/jobs/4|Open in TinyKeel>") {
 		t.Errorf("slack text = %q", slack)
 	}
 	if hook["event"] != EventDeployFailed || hook["server"] != "srv1" || hook["detail"] != "line 1\nline 2" {
@@ -163,7 +163,7 @@ func fakeSMTP(t *testing.T) (port int, got chan string) {
 
 func TestEmail(t *testing.T) {
 	port, got := fakeSMTP(t)
-	c := Config{EmailTo: "me@example.com", SMTPHost: "localhost", SMTPPort: port, SMTPUser: "user", SMTPPassword: "pw", SMTPFrom: "skiff@example.com"}
+	c := Config{EmailTo: "me@example.com", SMTPHost: "localhost", SMTPPort: port, SMTPUser: "user", SMTPPassword: "pw", SMTPFrom: "tinykeel@example.com"}
 	m := Message{Level: "err", Title: "Deploy failed: app.example.com", Body: "Error: exit 3", Detail: "the log", Link: "https://p/jobs/1", Server: "srv1"}
 	if err := Send(context.Background(), c, m); err != nil {
 		t.Fatal(err)
@@ -174,7 +174,7 @@ func TestEmail(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("no mail")
 	}
-	for _, want := range []string{"AUTH |user|pw", "MAIL FROM:<skiff@example.com>", "RCPT TO:<me@example.com>", "Subject: [srv1] Deploy failed: app.example.com", "Error: exit 3", "the log", "Open in Skiff: https://p/jobs/1"} {
+	for _, want := range []string{"AUTH |user|pw", "MAIL FROM:<tinykeel@example.com>", "RCPT TO:<me@example.com>", "Subject: [srv1] Deploy failed: app.example.com", "Error: exit 3", "the log", "Open in TinyKeel: https://p/jobs/1"} {
 		if !strings.Contains(s, want) {
 			t.Errorf("mail lacks %q:\n%s", want, s)
 		}

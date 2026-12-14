@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/github"
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/github"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 // detectFramework answers the New site form's question "what is this
