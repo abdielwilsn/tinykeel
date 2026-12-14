@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 const (

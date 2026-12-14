@@ -24,7 +24,7 @@ import (
 // The panel's own port speaks HTTPS from the first start, with a self-signed
 // certificate, so the setup token and the first login never cross the
 // network in the clear. The same port still answers plain HTTP for local
-// clients: Skiff's Nginx proxy (once the panel has a real domain) and SSH
+// clients: TinyKeel's Nginx proxy (once the panel has a real domain) and SSH
 // tunnels. Plain HTTP from anywhere else is redirected to HTTPS (ServeHTTP).
 
 const (
@@ -84,7 +84,7 @@ func writeSelfSigned(certPath, keyPath string) error {
 	host, _ := os.Hostname()
 	tmpl := &x509.Certificate{
 		SerialNumber:          serial,
-		Subject:               pkix.Name{CommonName: "Skiff panel", Organization: []string{"Skiff (self-signed)"}},
+		Subject:               pkix.Name{CommonName: "TinyKeel panel", Organization: []string{"TinyKeel (self-signed)"}},
 		NotBefore:             time.Now().Add(-time.Hour),
 		NotAfter:              time.Now().AddDate(10, 0, 0),
 		KeyUsage:              x509.KeyUsageDigitalSignature,

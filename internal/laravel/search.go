@@ -11,8 +11,8 @@ import (
 	"regexp"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 // Search engines, installed on demand and listening on localhost only:
@@ -72,12 +72,12 @@ install -d -o meilisearch -g meilisearch -m 750 /var/lib/meilisearch /var/lib/me
 # two thirds), leaving room for PHP and the databases.
 MEM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
 INDEX_MB=$(( MEM_MB / 4 )); [ "$INDEX_MB" -ge 128 ] || INDEX_MB=128
-install -d -m 755 /etc/skiff
+install -d -m 755 /etc/tinykeel
 umask 077
-cat > /etc/skiff/meilisearch.env <<EOF
-# Managed by Skiff
+cat > /etc/tinykeel/meilisearch.env <<EOF
+# Managed by TinyKeel
 MEILI_ENV=production
-MEILI_MASTER_KEY=$SKIFF_SEARCH_KEY
+MEILI_MASTER_KEY=$TINYKEEL_SEARCH_KEY
 MEILI_HTTP_ADDR=127.0.0.1:7700
 MEILI_DB_PATH=/var/lib/meilisearch/data
 MEILI_DUMP_DIR=/var/lib/meilisearch/dumps
@@ -87,7 +87,7 @@ MEILI_MAX_INDEXING_MEMORY=${INDEX_MB}Mb
 EOF
 umask 022
 cat > /etc/systemd/system/meilisearch.service <<'EOF'
-# Managed by Skiff
+# Managed by TinyKeel
 [Unit]
 Description=Meilisearch
 After=network.target
@@ -97,7 +97,7 @@ Type=simple
 User=meilisearch
 Group=meilisearch
 WorkingDirectory=/var/lib/meilisearch
-EnvironmentFile=/etc/skiff/meilisearch.env
+EnvironmentFile=/etc/tinykeel/meilisearch.env
 ExecStart=/usr/local/bin/meilisearch
 Restart=on-failure
 RestartSec=3
@@ -138,12 +138,12 @@ fi
 install -d -m 755 /etc/typesense
 umask 077
 cat > /etc/typesense/typesense-server.ini <<EOF
-; Managed by Skiff: localhost only.
+; Managed by TinyKeel: localhost only.
 [server]
 api-address = 127.0.0.1
 api-port = 8108
 data-dir = /var/lib/typesense
-api-key = $SKIFF_SEARCH_KEY
+api-key = $TINYKEEL_SEARCH_KEY
 log-dir = /var/log/typesense
 EOF
 umask 022
@@ -178,13 +178,13 @@ func (d *Deployer) InstallSearch(ctx context.Context, w io.Writer, engine, admin
 		return fmt.Errorf("unknown search engine %q", engine)
 	}
 	step(w, "Installing %s", SearchLabel(engine))
-	return d.run(ctx, w, script, executor.Options{Env: []string{"SKIFF_SEARCH_KEY=" + adminKey}})
+	return d.run(ctx, w, script, executor.Options{Env: []string{"TINYKEEL_SEARCH_KEY=" + adminKey}})
 }
 
 // meiliKeyUID is the fixed id of a site's Meilisearch key, so using it
 // again finds the same key instead of piling up new ones.
 func meiliKeyUID(domain string) string {
-	h := sha256.Sum256([]byte("skiff-search:" + domain))
+	h := sha256.Sum256([]byte("tinykeel-search:" + domain))
 	h[6] = h[6]&0x0f | 0x40 // version 4
 	h[8] = h[8]&0x3f | 0x80 // variant
 	x := hex.EncodeToString(h[:16])
@@ -195,7 +195,7 @@ func meiliKeyUID(domain string) string {
 // it's the same every time.
 func typesenseSiteKey(adminKey, domain string) string {
 	m := hmac.New(sha256.New, []byte(adminKey))
-	m.Write([]byte("skiff-search:" + domain))
+	m.Write([]byte("tinykeel-search:" + domain))
 	return hex.EncodeToString(m.Sum(nil))[:40]
 }
 
@@ -207,22 +207,22 @@ func (d *Deployer) siteSearchKey(ctx context.Context, w io.Writer, site store.Si
 	switch engine {
 	case store.SearchMeilisearch:
 		uid := meiliKeyUID(site.Domain)
-		script = fmt.Sprintf(`H="Authorization: Bearer $SKIFF_SEARCH_KEY"
+		script = fmt.Sprintf(`H="Authorization: Bearer $TINYKEEL_SEARCH_KEY"
 U=http://127.0.0.1:7700
 curl -sS -o /dev/null -X POST "$U/keys" -H "$H" -H 'Content-Type: application/json' \
-    --data '{"uid":"%[1]s","name":"skiff %[2]s","description":"Created by Skiff for %[2]s","actions":["*"],"indexes":["%[3]s*"],"expiresAt":null}' 2>/dev/null || true
+    --data '{"uid":"%[1]s","name":"tinykeel %[2]s","description":"Created by TinyKeel for %[2]s","actions":["*"],"indexes":["%[3]s*"],"expiresAt":null}' 2>/dev/null || true
 curl -fsS "$U/keys/%[1]s" -H "$H" | grep -o '"key":"[A-Za-z0-9]*"' | head -n1 | cut -d'"' -f4`, uid, site.Domain, prefix)
 	case store.SearchTypesense:
 		key := typesenseSiteKey(adminKey, site.Domain)
 		script = fmt.Sprintf(`U=http://127.0.0.1:8108
-code="$(curl -sS -o /dev/null -w '%%{http_code}' -X POST "$U/keys" -H "X-TYPESENSE-API-KEY: $SKIFF_SEARCH_KEY" -H 'Content-Type: application/json' \
-    --data '{"value":"%[1]s","description":"Created by Skiff for %[2]s","actions":["*"],"collections":["%[3]s.*"]}')"
+code="$(curl -sS -o /dev/null -w '%%{http_code}' -X POST "$U/keys" -H "X-TYPESENSE-API-KEY: $TINYKEEL_SEARCH_KEY" -H 'Content-Type: application/json' \
+    --data '{"value":"%[1]s","description":"Created by TinyKeel for %[2]s","actions":["*"],"collections":["%[3]s.*"]}')"
 case "$code" in 201|409) echo %[1]s ;; *) echo "Typesense refused the new key (HTTP $code)." >&2; exit 1 ;; esac`, key, site.Domain, prefix)
 	default:
 		return "", fmt.Errorf("unknown search engine %q", engine)
 	}
 	var out bytes.Buffer
-	if err := d.run(ctx, &out, script, executor.Options{Env: []string{"SKIFF_SEARCH_KEY=" + adminKey}}); err != nil {
+	if err := d.run(ctx, &out, script, executor.Options{Env: []string{"TINYKEEL_SEARCH_KEY=" + adminKey}}); err != nil {
 		return "", fmt.Errorf("create %s's key for %s: %v", SearchLabel(engine), site.Domain, strings.TrimSpace(out.String()))
 	}
 	key := strings.TrimSpace(out.String())
@@ -248,14 +248,14 @@ func (d *Deployer) UseSearch(ctx context.Context, w io.Writer, site store.Site, 
 	switch engine {
 	case store.SearchMeilisearch:
 		keys = fmt.Sprintf(`set_env MEILISEARCH_HOST http://127.0.0.1:%d
-set_env MEILISEARCH_KEY "$SKIFF_SITE_KEY"
+set_env MEILISEARCH_KEY "$TINYKEEL_SITE_KEY"
 echo "MEILISEARCH_HOST=http://127.0.0.1:%[1]d, MEILISEARCH_KEY=(the site's own key)"
 `, MeilisearchPort)
 	case store.SearchTypesense:
 		keys = fmt.Sprintf(`set_env TYPESENSE_HOST 127.0.0.1
 set_env TYPESENSE_PORT %d
 set_env TYPESENSE_PROTOCOL http
-set_env TYPESENSE_API_KEY "$SKIFF_SITE_KEY"
+set_env TYPESENSE_API_KEY "$TINYKEEL_SITE_KEY"
 echo "TYPESENSE_HOST=127.0.0.1, TYPESENSE_PORT=%[1]d, TYPESENSE_API_KEY=(the site's own key)"
 `, TypesensePort)
 	}
@@ -270,7 +270,7 @@ echo "SEARCH_INDEX_PREFIX=%[1]s (the key only works for indexes starting with it
 `, prefix)
 	}
 	script := locate(site.Domain) + setEnvFn + keys + configCache
-	opt := executor.Options{User: SiteUser, Env: []string{"SKIFF_SITE_KEY=" + key}}
+	opt := executor.Options{User: SiteUser, Env: []string{"TINYKEEL_SITE_KEY=" + key}}
 	if err := d.run(ctx, w, withPHP(site.PHPVersion, script), opt); err != nil {
 		return fmt.Errorf("update .env: %w", err)
 	}

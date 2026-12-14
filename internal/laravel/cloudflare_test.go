@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 // Tests never depend on real DNS.

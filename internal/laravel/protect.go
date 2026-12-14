@@ -8,9 +8,9 @@ import (
 	"regexp"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
+	"tinykeel/internal/store"
 )
 
 // Password protection: Nginx asks for a username and password (HTTP basic
@@ -19,14 +19,14 @@ import (
 // password. Let's Encrypt's checks always get through, so HTTPS keeps
 // renewing.
 //
-//   - /etc/nginx/skiff-auth/<domain>: the user and bcrypt hash (root:www-data, 640)
-//   - /etc/nginx/conf.d/skiff-allow-<domain>.conf: the addresses that skip it
+//   - /etc/nginx/tinykeel-auth/<domain>: the user and bcrypt hash (root:www-data, 640)
+//   - /etc/nginx/conf.d/tinykeel-allow-<domain>.conf: the addresses that skip it
 //   - a marked block in the site's server config
 
 const (
-	protectBegin = "# skiff:protect begin (managed by Skiff)"
-	protectEnd   = "# skiff:protect end"
-	authDir      = "/etc/nginx/skiff-auth"
+	protectBegin = "# tinykeel:protect begin (managed by TinyKeel)"
+	protectEnd   = "# tinykeel:protect end"
+	authDir      = "/etc/nginx/tinykeel-auth"
 )
 
 var protectUserRe = regexp.MustCompile(`^[A-Za-z0-9._@-]{1,64}$`)
@@ -55,21 +55,21 @@ func ParseAllowIPs(s string) ([]string, error) {
 }
 
 func authFile(domain string) string  { return authDir + "/" + domain }
-func allowConf(domain string) string { return "/etc/nginx/conf.d/skiff-allow-" + domain + ".conf" }
+func allowConf(domain string) string { return "/etc/nginx/conf.d/tinykeel-allow-" + domain + ".conf" }
 
 // allowVar is the Nginx variable that is 1 for the site's allowed addresses.
 func allowVar(domain string) string {
-	return "$skiff_allow_" + regexp.MustCompile(`[^a-z0-9]`).ReplaceAllString(strings.ToLower(domain), "_")
+	return "$tinykeel_allow_" + regexp.MustCompile(`[^a-z0-9]`).ReplaceAllString(strings.ToLower(domain), "_")
 }
 
 // protectBlock asks for the password unless the address is allowed or it's
 // a Let's Encrypt check. ("off" in auth_basic's variable turns it off.)
 func protectBlock(site store.Site) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "    %s\n    set $skiff_auth \"%s\";\n", protectBegin, site.Domain)
-	fmt.Fprintf(&b, "    if (%s) { set $skiff_auth off; }\n", allowVar(site.Domain))
-	fmt.Fprintf(&b, `    if ($request_uri ~ "^/\.well-known/acme-challenge/") { set $skiff_auth off; }
-    auth_basic $skiff_auth;
+	fmt.Fprintf(&b, "    %s\n    set $tinykeel_auth \"%s\";\n", protectBegin, site.Domain)
+	fmt.Fprintf(&b, "    if (%s) { set $tinykeel_auth off; }\n", allowVar(site.Domain))
+	fmt.Fprintf(&b, `    if ($request_uri ~ "^/\.well-known/acme-challenge/") { set $tinykeel_auth off; }
+    auth_basic $tinykeel_auth;
     auth_basic_user_file %s;
     %s
 `, authFile(site.Domain), protectEnd)
@@ -78,7 +78,7 @@ func protectBlock(site store.Site) string {
 
 func allowConfig(site store.Site) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "# Managed by Skiff: addresses that can open %s without its password.\n# This server itself is one (Skiff's speed test, health checks).\ngeo %s {\n    default 0;\n    127.0.0.1 1;\n    ::1 1;\n", site.Domain, allowVar(site.Domain))
+	fmt.Fprintf(&b, "# Managed by TinyKeel: addresses that can open %s without its password.\n# This server itself is one (TinyKeel's speed test, health checks).\ngeo %s {\n    default 0;\n    127.0.0.1 1;\n    ::1 1;\n", site.Domain, allowVar(site.Domain))
 	for _, ip := range site.Protect.AllowIPs {
 		fmt.Fprintf(&b, "    %s 1;\n", ip)
 	}
@@ -111,13 +111,13 @@ func (d *Deployer) ApplyProtect(ctx context.Context, w io.Writer, site store.Sit
 	allow := allowConfig(site)
 	files := fmt.Sprintf(`install -d -o root -g www-data -m 750 %[1]s
 umask 027
-printf '%%s:%%s\n' %[2]s "$SKIFF_HASH" > %[3]s.tmp
+printf '%%s:%%s\n' %[2]s "$TINYKEEL_HASH" > %[3]s.tmp
 chgrp www-data %[3]s.tmp
 mv -f %[3]s.tmp %[3]s
 ALLOW=%[4]s
-if [ -n "$SKIFF_ALLOW" ]; then printf '%%s' "$SKIFF_ALLOW" > "$ALLOW"; chmod 644 "$ALLOW"; else rm -f "$ALLOW"; fi
+if [ -n "$TINYKEEL_ALLOW" ]; then printf '%%s' "$TINYKEEL_ALLOW" > "$ALLOW"; chmod 644 "$ALLOW"; else rm -f "$ALLOW"; fi
 echo "Login: %[5]s"`, authDir, q(p.Username), q(authFile(site.Domain)), q(allowConf(site.Domain)), p.Username)
-	if err := d.run(ctx, w, files, executor.Options{Env: []string{"SKIFF_HASH=" + p.Hash, "SKIFF_ALLOW=" + allow}}); err != nil {
+	if err := d.run(ctx, w, files, executor.Options{Env: []string{"TINYKEEL_HASH=" + p.Hash, "TINYKEEL_ALLOW=" + allow}}); err != nil {
 		return err
 	}
 	if err := d.setNginxBlock(ctx, w, NginxConfigPath(site.Domain), protectBegin, protectEnd, protectBlock(site), "password protection"); err != nil {

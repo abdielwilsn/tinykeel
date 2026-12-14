@@ -73,7 +73,7 @@
     <div class="card-footer">
       <span>Removing HTTPS resets the site's Nginx config.</span>
       <form method="post" action="/sites/{{$s.ID}}/https/disable" class="actions"
-            data-confirm="Remove HTTPS from {{$s.Domain}}? This deletes the certificate and resets the site's Nginx config to Skiff's plain-HTTP template (custom Nginx edits are lost).">
+            data-confirm="Remove HTTPS from {{$s.Domain}}? This deletes the certificate and resets the site's Nginx config to TinyKeel's plain-HTTP template (custom Nginx edits are lost).">
         <input type="hidden" name="csrf" value="{{$csrf}}">
         <button class="btn" {{if $d.Busy}}disabled{{end}}>Remove HTTPS</button>
       </form>
@@ -143,7 +143,7 @@
         <li>{{template "i-alert"}}<span><strong>{{$s.Domain}} stops working</strong> as soon as the change is made.</span></li>
         <li>{{template "i-check"}}<span>Variables in <code>.env</code> that hold the site's address, such as <code>APP_URL</code> and <code>SESSION_DOMAIN</code>, follow the new domain. Mail, database and cache settings don't change.</span></li>
         <li>{{template "i-check"}}<span>{{if $s.HasApp}}The app restarts{{else if or (gt $s.WorkerCount 0) $s.Scheduler}}Queue workers and the scheduler restart{{else}}The site is served at the new domain straight away{{end}}, then the site deploys again at its new path.</span></li>
-        <li>{{template "i-alert"}}<span>Custom edits to the site's Nginx config are replaced with Skiff's default.</span></li>
+        <li>{{template "i-alert"}}<span>Custom edits to the site's Nginx config are replaced with TinyKeel's default.</span></li>
         {{if $s.Aliases}}<li>{{template "i-check"}}<span>The other domains stay; redirects then point at the new domain.</span></li>{{end}}
       </ul>
       {{if $s.HTTPS}}

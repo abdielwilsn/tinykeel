@@ -295,7 +295,7 @@
     };
     var repoInput = document.getElementById("repo");
     if (repoInput) repoInput.addEventListener("change", detect);
-    document.addEventListener("skiff:repo-picked", detect);
+    document.addEventListener("tinykeel:repo-picked", detect);
     var dbSel = document.getElementById("database");
     if (dbSel) dbSel.addEventListener("change", function () { dbSel.dataset.touched = "1"; });
     applyFramework(false);
@@ -324,7 +324,7 @@
       if (!opt || !opt.value) return;
       document.getElementById("repo").value = opt.value;
       document.getElementById("branch").value = opt.getAttribute("data-branch") || "main";
-      document.dispatchEvent(new Event("skiff:repo-picked"));
+      document.dispatchEvent(new Event("tinykeel:repo-picked"));
     });
   }
 })();
@@ -405,7 +405,7 @@ document.querySelectorAll("svg.chart[data-points]").forEach((svg) => {
   document.querySelectorAll("[data-kbd]").forEach((k) => { k.textContent = mac ? "⌘K" : "Ctrl K"; });
 
   // Recently opened pages, for an empty search.
-  const RECENT = "skiff.recent";
+  const RECENT = "tinykeel.recent";
   const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT) || "[]"); } catch { return []; } };
   const remember = (url) => {
     const r = recent().filter((u) => u !== url);
@@ -639,7 +639,7 @@ function setTheme(t) {
   if (t !== "light" && t !== "system") t = "dark";
   if (t === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = t;
-  document.cookie = "skiff_theme=" + t + "; path=/; max-age=31536000; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+  document.cookie = "tinykeel_theme=" + t + "; path=/; max-age=31536000; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
   document.querySelectorAll("[data-theme-set]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.themeSet === t)));
 }
 document.addEventListener("click", (e) => {

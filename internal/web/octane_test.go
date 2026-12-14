@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 // Octane is opt-in: off on new sites, refused without the confirmation, and
@@ -35,13 +35,13 @@ func TestOctaneOptIn(t *testing.T) {
 	}
 	var block string
 	for _, in := range f.stdins {
-		if strings.Contains(in, "skiff:octane begin") {
+		if strings.Contains(in, "tinykeel:octane begin") {
 			block = in
 		}
 	}
 	for _, want := range []string{
 		`location ~ ^/index\.php(/|$) {`, "proxy_pass http://127.0.0.1:30001$request_uri;",
-		"error_page 502 503 504 = @skiff_fpm;", "location @skiff_fpm {", "fastcgi_pass unix:/run/php/php8.4-fpm-skiff.sock;",
+		"error_page 502 503 504 = @tinykeel_fpm;", "location @tinykeel_fpm {", "fastcgi_pass unix:/run/php/php8.4-fpm-tinykeel.sock;",
 	} {
 		if !strings.Contains(block, want) {
 			t.Errorf("Nginx block lacks %q", want)
@@ -58,7 +58,7 @@ func TestOctaneOptIn(t *testing.T) {
 	sitePostForm(s, withSite(s.setOctane, site.ID), url.Values{"on": {"0"}})
 	waitJobs(t, s)
 	cur, _ = s.st.Site(site.ID)
-	if cur.Octane || f.ran("disable --now 'skiff-app.example.com-octane.service'") != 1 {
+	if cur.Octane || f.ran("disable --now 'tinykeel-app.example.com-octane.service'") != 1 {
 		t.Error("Octane still on or not stopped")
 	}
 

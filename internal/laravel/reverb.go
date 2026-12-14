@@ -10,14 +10,14 @@ import (
 	"strconv"
 	"strings"
 
-	"skiff/internal/dotenv"
-	"skiff/internal/executor"
-	"skiff/internal/shell"
-	"skiff/internal/store"
+	"tinykeel/internal/dotenv"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
+	"tinykeel/internal/store"
 )
 
 // Laravel Reverb (websockets) for a Laravel site. Reverb runs as the unit
-// skiff-<domain>-reverb.service on 127.0.0.1:<site.ReverbPort()>, from the
+// tinykeel-<domain>-reverb.service on 127.0.0.1:<site.ReverbPort()>, from the
 // live release, and Nginx passes the site's two Reverb paths to it:
 //
 //	/app/<REVERB_APP_KEY>     the websocket browsers connect to
@@ -37,8 +37,8 @@ var (
 func reverbUnit(domain string) string { return unitPrefix(domain) + "-reverb.service" }
 
 const (
-	reverbBegin = "# skiff:reverb begin (managed by Skiff)"
-	reverbEnd   = "# skiff:reverb end"
+	reverbBegin = "# tinykeel:reverb begin (managed by TinyKeel)"
+	reverbEnd   = "# tinykeel:reverb end"
 )
 
 // ReverbEnv brings the Reverb settings in .env in line with the site:
@@ -166,9 +166,9 @@ func (d *Deployer) ServeReverb(ctx context.Context, w io.Writer, site store.Site
 		}
 		unit := locate(site.Domain) + fmt.Sprintf(`U=%[1]s
 cat > %[2]s/$U <<EOF
-# Managed by Skiff
+# Managed by TinyKeel
 [Unit]
-Description=Skiff Reverb (websockets) for %[3]s
+Description=TinyKeel Reverb (websockets) for %[3]s
 After=network.target
 
 [Service]
@@ -253,9 +253,9 @@ func (d *Deployer) reverbNginx(ctx context.Context, w io.Writer, site store.Site
 func (d *Deployer) setNginxBlock(ctx context.Context, w io.Writer, conf, begin, end, block, what string) error {
 	q := shell.Quote
 	script := fmt.Sprintf(`CONF=%[1]s
-export SKIFF_BLOCK="$(cat)"
+export TINYKEEL_BLOCK="$(cat)"
 if [ ! -f "$CONF" ]; then
-    [ -z "$SKIFF_BLOCK" ] && exit 0
+    [ -z "$TINYKEEL_BLOCK" ] && exit 0
     echo "No Nginx config yet; deploy the site first." >&2
     exit 1
 fi
@@ -267,9 +267,9 @@ awk -v begin=%[2]s -v end=%[3]s '
     index($0, begin) { skip = 1; next }
     skip && index($0, end) { skip = 0; next }
     skip { next }
-    ENVIRON["SKIFF_BLOCK"] != "" && !done && $0 ~ /^[[:space:]]*location \/ \{/ { print ENVIRON["SKIFF_BLOCK"]; done = 1 }
+    ENVIRON["TINYKEEL_BLOCK"] != "" && !done && $0 ~ /^[[:space:]]*location \/ \{/ { print ENVIRON["TINYKEEL_BLOCK"]; done = 1 }
     { print }
-    END { if (ENVIRON["SKIFF_BLOCK"] != "" && !done) exit 3 }
+    END { if (ENVIRON["TINYKEEL_BLOCK"] != "" && !done) exit 3 }
 ' "$CONF" > "$TMP"
 rc=$?
 set -e

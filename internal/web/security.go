@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 // The Security page: firewall, brute-force protection and automatic

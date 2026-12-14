@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 // Speed insights: how fast a site answers real visitors (from Nginx's
@@ -114,7 +114,7 @@ func fetch(ctx context.Context, c *http.Client, u string) (timed, error) {
 		return t, err
 	}
 	req.Header.Set("Accept-Encoding", "gzip")
-	req.Header.Set("User-Agent", "Skiff speed test")
+	req.Header.Set("User-Agent", "TinyKeel speed test")
 	req.Header.Set("Accept", "text/html,*/*")
 	start = time.Now()
 	resp, err := c.Do(req)
@@ -279,7 +279,7 @@ func (s *Server) speedAdvice(ctx context.Context, site store.Site, r SpeedResult
 	url := s.siteURL(site)
 	switch {
 	case r.Status == http.StatusUnauthorized && site.Protect != nil:
-		out = append(out, Advice{"warn", "The page asked for a password", "The test measured the password prompt. Skiff lets this server past it from the next deploy; deploy once and test again.", url + "/settings#protect"})
+		out = append(out, Advice{"warn", "The page asked for a password", "The test measured the password prompt. TinyKeel lets this server past it from the next deploy; deploy once and test again.", url + "/settings#protect"})
 	case r.Status >= 500:
 		out = append(out, Advice{"err", fmt.Sprintf("The page answered with an error (%d)", r.Status), "Look at the site's Logs for the cause; error pages are often fast, so the times below may not mean much.", url + "/logs"})
 	}
@@ -302,7 +302,7 @@ func (s *Server) speedAdvice(ctx context.Context, site store.Site, r SpeedResult
 			}
 		}
 		if !laravel.OPcacheFrozen() {
-			out = append(out, Advice{"warn", "PHP checks every file for changes on each request", "Turn on OPcache's \"don't check files\" on the Server page: safe with Skiff, which reloads PHP on each deploy.", "/server#performance"})
+			out = append(out, Advice{"warn", "PHP checks every file for changes on each request", "Turn on OPcache's \"don't check files\" on the Server page: safe with TinyKeel, which reloads PHP on each deploy.", "/server#performance"})
 		}
 		if !site.Octane {
 			out = append(out, Advice{"warn", "Every request boots Laravel from scratch", "Laravel Octane keeps the app in memory, often making requests 2–5× faster. Check its list first.", url + "/processes#octane"})
@@ -316,7 +316,7 @@ func (s *Server) speedAdvice(ctx context.Context, site store.Site, r SpeedResult
 	}
 	// Compression.
 	if r.HTMLRaw > 1024 && r.Encoding == "" {
-		out = append(out, Advice{"warn", "The page isn't compressed", fmt.Sprintf("It's sent as %s; gzip would make it a fraction of that. Skiff turns gzip on for Nginx; restart the panel if this server predates it.", humanBytes(r.HTMLSize)), ""})
+		out = append(out, Advice{"warn", "The page isn't compressed", fmt.Sprintf("It's sent as %s; gzip would make it a fraction of that. TinyKeel turns gzip on for Nginx; restart the panel if this server predates it.", humanBytes(r.HTMLSize)), ""})
 	}
 	var uncompressed, uncached, heavy []string
 	for _, a := range r.Assets {
@@ -337,7 +337,7 @@ func (s *Server) speedAdvice(ctx context.Context, site store.Site, r SpeedResult
 	if len(uncached) > 0 {
 		body := "Browsers download them again on every visit: " + strings.Join(firstN(uncached, 3), ", ") + "."
 		if site.IsLaravel() {
-			body += " Skiff caches Vite's /build/ for a year; files elsewhere in public/ aren't."
+			body += " TinyKeel caches Vite's /build/ for a year; files elsewhere in public/ aren't."
 		}
 		out = append(out, Advice{"warn", fmt.Sprintf("%d file(s) aren't cached by browsers for long", len(uncached)), body, ""})
 	} else if len(r.Assets) > 0 {

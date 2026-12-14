@@ -13,9 +13,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"skiff/internal/github"
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/github"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 func (s *Server) serverError(w http.ResponseWriter, err error) {
@@ -466,7 +466,7 @@ type siteData struct {
 
 	MaxAliases  int
 	CertMissing []string // the site's domains its certificate doesn't cover
-	HandAdded   []string // names in the Nginx config Skiff didn't add
+	HandAdded   []string // names in the Nginx config TinyKeel didn't add
 
 	MaxDaemons         int
 	MaxDaemonProcesses int
@@ -1260,7 +1260,7 @@ func (s *Server) githubConnect(w http.ResponseWriter, r *http.Request, _ store.S
 	}
 	state := randomHex(16)
 	http.SetCookie(w, &http.Cookie{
-		Name: "skiff_oauth_state", Value: state, Path: "/github/",
+		Name: "tinykeel_oauth_state", Value: state, Path: "/github/",
 		HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: s.secureCookies(r), MaxAge: 600,
 	})
 	http.Redirect(w, r, github.AuthorizeURL(id, s.baseURL(r)+"/github/callback", state), http.StatusFound)
@@ -1268,13 +1268,13 @@ func (s *Server) githubConnect(w http.ResponseWriter, r *http.Request, _ store.S
 
 func (s *Server) githubCallback(w http.ResponseWriter, r *http.Request, _ store.Session) {
 	q := r.URL.Query()
-	http.SetCookie(w, &http.Cookie{Name: "skiff_oauth_state", Path: "/github/", MaxAge: -1})
+	http.SetCookie(w, &http.Cookie{Name: "tinykeel_oauth_state", Path: "/github/", MaxAge: -1})
 	if e := q.Get("error"); e != "" {
-		setFlash(w, "err", "GitHub did not authorize Skiff: "+q.Get("error_description"))
+		setFlash(w, "err", "GitHub did not authorize TinyKeel: "+q.Get("error_description"))
 		redirect(w, r, "/settings")
 		return
 	}
-	c, err := r.Cookie("skiff_oauth_state")
+	c, err := r.Cookie("tinykeel_oauth_state")
 	if err != nil || c.Value == "" || q.Get("state") != c.Value {
 		setFlash(w, "err", "GitHub sign-in expired or was tampered with. Try connecting again.")
 		redirect(w, r, "/settings")
@@ -1312,6 +1312,6 @@ func (s *Server) githubDisconnect(w http.ResponseWriter, r *http.Request, _ stor
 		return
 	}
 	s.forgetRepos()
-	setFlash(w, "ok", "Disconnected from GitHub. You can also revoke Skiff in your GitHub settings.")
+	setFlash(w, "ok", "Disconnected from GitHub. You can also revoke TinyKeel in your GitHub settings.")
 	redirect(w, r, "/settings")
 }

@@ -20,17 +20,17 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"rsc.io/qr"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 // Two-factor login with an authenticator app (TOTP, RFC 6238: SHA-1, 30-second
-// steps, 6 digits), plus single-use recovery codes. "skiff disable-2fa" on the
+// steps, 6 digits), plus single-use recovery codes. "tinykeel disable-2fa" on the
 // server turns it off if the phone is lost.
 
 const (
 	totpStep      = 30
 	totpDigits    = 6
-	pendingCookie = "skiff_2fa"
+	pendingCookie = "tinykeel_2fa"
 	pendingTTL    = 5 * time.Minute
 	pendingTries  = 5
 	recoveryCount = 10
@@ -252,10 +252,10 @@ func (s *Server) securityFor(sess store.Session, d *securityData) {
 	}
 	host := s.panelHTTPSDomain()
 	if host == "" {
-		host = "Skiff"
+		host = "TinyKeel"
 	}
-	uri := "otpauth://totp/" + url.PathEscape("Skiff ("+host+"):"+u.Username) + "?" + url.Values{
-		"secret": {st.secret}, "issuer": {"Skiff"}, "digits": {"6"}, "period": {"30"},
+	uri := "otpauth://totp/" + url.PathEscape("TinyKeel ("+host+"):"+u.Username) + "?" + url.Values{
+		"secret": {st.secret}, "issuer": {"TinyKeel"}, "digits": {"6"}, "period": {"30"},
 	}.Encode()
 	v := &totpSetupView{URI: template.URL(uri)}
 	for i := 0; i < len(st.secret); i += 4 {

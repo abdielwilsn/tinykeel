@@ -36,7 +36,7 @@ func TestApplyTuning(t *testing.T) {
 		t.Fatal(err)
 	}
 	all := strings.Join(rec.scripts, "\n")
-	for _, want := range []string{"N=30", "pool.d/skiff.conf", `reload`, "WANT=1073741824", "SET PERSIST innodb_buffer_pool_size = $SIZE"} {
+	for _, want := range []string{"N=30", "pool.d/tinykeel.conf", `reload`, "WANT=1073741824", "SET PERSIST innodb_buffer_pool_size = $SIZE"} {
 		if !strings.Contains(all, want) {
 			t.Errorf("tuning lacks %q", want)
 		}
@@ -51,7 +51,7 @@ func TestApplyTuning(t *testing.T) {
 	}
 }
 
-// Laravel sites get the /build/ caching block whenever Skiff writes their
+// Laravel sites get the /build/ caching block whenever TinyKeel writes their
 // Nginx config.
 func TestDeployCachesBuildAssets(t *testing.T) {
 	rec := &recorder{}

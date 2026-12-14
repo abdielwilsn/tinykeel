@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 // The Domains page: the site's domain and HTTPS, its other domains
@@ -70,7 +70,7 @@ func (s *Server) siteDomainsPage(w http.ResponseWriter, r *http.Request, sess st
 	s.render(w, r, "site_domains", http.StatusOK, sitePageFor(sess, site, "domains", "Domains", d))
 }
 
-// handAdded lists names Nginx serves for the site that Skiff doesn't know
+// handAdded lists names Nginx serves for the site that TinyKeel doesn't know
 // about (added to server_name by hand).
 func handAdded(site store.Site, served []string) []string {
 	var out []string

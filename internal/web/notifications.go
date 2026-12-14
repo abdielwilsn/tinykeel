@@ -12,12 +12,12 @@ import (
 	"sync"
 	"time"
 
-	"skiff/internal/laravel"
-	"skiff/internal/notify"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/notify"
+	"tinykeel/internal/store"
 )
 
-// Notifications: Skiff tells you when something needs attention (a deploy
+// Notifications: TinyKeel tells you when something needs attention (a deploy
 // or backup failed, the disk is filling up, a site's process stopped, a
 // certificate is about to expire) by email, Slack, Discord, Telegram or a
 // webhook. Settings live in one JSON setting; secrets in it (SMTP password,
@@ -225,8 +225,8 @@ func alertTitle(key string, resolved bool) string {
 	if strings.HasPrefix(key, "unit:") {
 		name = unit + " stopped"
 	}
-	// skiff-<domain>-cron-<name>.service: a cron job whose last run failed.
-	if dom, job, ok := strings.Cut(strings.TrimSuffix(strings.TrimPrefix(unit, "skiff-"), ".service"), "-cron-"); ok && strings.HasPrefix(key, "unit:") {
+	// tinykeel-<domain>-cron-<name>.service: a cron job whose last run failed.
+	if dom, job, ok := strings.Cut(strings.TrimSuffix(strings.TrimPrefix(unit, "tinykeel-"), ".service"), "-cron-"); ok && strings.HasPrefix(key, "unit:") {
 		if resolved {
 			return "Cron job " + job + " of " + dom + " ran fine again"
 		}
@@ -392,7 +392,7 @@ func (s *Server) sendTest(w http.ResponseWriter, r *http.Request, c notify.Confi
 		redirect(w, r, "/notifications")
 		return
 	}
-	err := s.deliver(c, notify.Message{Event: "test", Level: "ok", Title: "Test notification from Skiff",
+	err := s.deliver(c, notify.Message{Event: "test", Level: "ok", Title: "Test notification from TinyKeel",
 		Body: "If you can read this, notifications from " + s.serverName() + " reach you here.", Link: s.link("/notifications")})
 	if err != nil {
 		setFlash(w, "err", "Saved, but the test didn't get through: "+err.Error())

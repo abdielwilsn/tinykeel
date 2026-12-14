@@ -5,12 +5,12 @@ import (
 	"io"
 	"os"
 
-	"skiff/internal/executor"
+	"tinykeel/internal/executor"
 )
 
 // Nginx answers a request for a name it has no server block for with the
 // first block listening on that port. Provisioning removes Ubuntu's default
-// site, so that was whichever Skiff config came first: often the panel, the
+// site, so that was whichever TinyKeel config came first: often the panel, the
 // only block on port 443 until sites get certificates. A site's domain opened
 // over HTTPS before the site had a certificate showed the panel's login page.
 //
@@ -18,12 +18,12 @@ import (
 // nothing: unknown names get no response over HTTP, and their TLS handshake
 // is refused (Nginx 1.19.4 and later), or completed with a throwaway
 // self-signed certificate on older Nginx, then closed. Its file name doesn't
-// start with "skiff-", so it can't collide with a site's config.
+// start with "tinykeel-", so it can't collide with a site's config.
 
 const (
-	CatchAllNginxPath = "/etc/nginx/sites-available/00-skiff-catch-all"
-	catchAllEnabled   = "/etc/nginx/sites-enabled/00-skiff-catch-all"
-	catchAllCertDir   = "/etc/nginx/skiff-catch-all"
+	CatchAllNginxPath = "/etc/nginx/sites-available/00-tinykeel-catch-all"
+	catchAllEnabled   = "/etc/nginx/sites-enabled/00-tinykeel-catch-all"
+	catchAllCertDir   = "/etc/nginx/tinykeel-catch-all"
 )
 
 // catchAllScript writes the catch-all, enables it and reloads Nginx. If Nginx
@@ -52,7 +52,7 @@ else
     ssl_certificate_key $CERTS/key.pem;"
 fi
 cat > "$CONF" <<EOF
-# Managed by Skiff: answers requests for domains this server doesn't host,
+# Managed by TinyKeel: answers requests for domains this server doesn't host,
 # so they never reach a site or the panel by accident.
 server {
     listen 80 default_server;

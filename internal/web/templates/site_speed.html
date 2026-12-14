@@ -22,9 +22,9 @@
   {{else if not $t.Logging}}
   <div class="card">
     <div class="card-body stack">
-      <p class="muted">Skiff hasn't been logging this site's response times yet. They're logged from its next deploy, or start now:</p>
+      <p class="muted">TinyKeel hasn't been logging this site's response times yet. They're logged from its next deploy, or start now:</p>
     </div>
-    <div class="card-footer"><span>Nginx writes one short line per page request to <code>/var/log/nginx/skiff-{{$s.Domain}}.timing.log</code>, rotated daily.</span>
+    <div class="card-footer"><span>Nginx writes one short line per page request to <code>/var/log/nginx/tinykeel-{{$s.Domain}}.timing.log</code>, rotated daily.</span>
       <form method="post" action="/sites/{{$s.ID}}/speed/logging" class="actions"><input type="hidden" name="csrf" value="{{$csrf}}"><button class="btn primary" {{if $d.Busy}}disabled{{end}}>Start measuring</button></form>
     </div>
   </div>

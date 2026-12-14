@@ -27,7 +27,7 @@ func TestProvisionInstallsCatchAll(t *testing.T) {
 		}
 	}
 	// Its name mustn't be one a site's config could have.
-	if strings.HasPrefix(CatchAllNginxPath, "/etc/nginx/sites-available/skiff-") {
+	if strings.HasPrefix(CatchAllNginxPath, "/etc/nginx/sites-available/tinykeel-") {
 		t.Error("catch-all config could collide with a site's")
 	}
 }

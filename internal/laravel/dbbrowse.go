@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
 )
 
 // The database browser runs queries with each engine's own command-line
@@ -159,9 +159,9 @@ func (d *Deployer) Query(ctx context.Context, t DBTarget, sql string, readOnly b
 		}
 		script = `CNF="$(mktemp)"; trap 'rm -f "$CNF" "$ERR"' EXIT
 chmod 600 "$CNF"
-printf '[client]\nuser=%s\npassword=%s\n' "$SKIFF_DB_USER" "$SKIFF_DB_PASSWORD" > "$CNF"
-client() { timeout 40 mysql --defaults-file="$CNF" --protocol=TCP --host=127.0.0.1 --xml --default-character-set=utf8mb4 --database="$SKIFF_DB_NAME"; }`
-		opt.Env = []string{"SKIFF_DB_USER=" + t.User, "SKIFF_DB_PASSWORD=" + t.Password, "SKIFF_DB_NAME=" + t.Name}
+printf '[client]\nuser=%s\npassword=%s\n' "$TINYKEEL_DB_USER" "$TINYKEEL_DB_PASSWORD" > "$CNF"
+client() { timeout 40 mysql --defaults-file="$CNF" --protocol=TCP --host=127.0.0.1 --xml --default-character-set=utf8mb4 --database="$TINYKEEL_DB_NAME"; }`
+		opt.Env = []string{"TINYKEEL_DB_USER=" + t.User, "TINYKEEL_DB_PASSWORD=" + t.Password, "TINYKEEL_DB_NAME=" + t.Name}
 	case "postgres":
 		input = fmt.Sprintf("SET statement_timeout = '%ds';\n", queryTimeout)
 		if readOnly {
@@ -170,8 +170,8 @@ client() { timeout 40 mysql --defaults-file="$CNF" --protocol=TCP --host=127.0.0
 			input += sql + ";\n"
 		}
 		script = `trap 'rm -f "$ERR"' EXIT
-client() { PGPASSWORD="$SKIFF_DB_PASSWORD" PGCONNECT_TIMEOUT=10 timeout 40 psql -X -q -h 127.0.0.1 -U "$SKIFF_DB_USER" -d "$SKIFF_DB_NAME" -v ON_ERROR_STOP=1 -A -F "$(printf '\037')" -R "$(printf '\036')" -P "null=$(printf '\001N\001')" -P footer=on -f -; }`
-		opt.Env = []string{"SKIFF_DB_USER=" + t.User, "SKIFF_DB_PASSWORD=" + t.Password, "SKIFF_DB_NAME=" + t.Name}
+client() { PGPASSWORD="$TINYKEEL_DB_PASSWORD" PGCONNECT_TIMEOUT=10 timeout 40 psql -X -q -h 127.0.0.1 -U "$TINYKEEL_DB_USER" -d "$TINYKEEL_DB_NAME" -v ON_ERROR_STOP=1 -A -F "$(printf '\037')" -R "$(printf '\036')" -P "null=$(printf '\001N\001')" -P footer=on -f -; }`
+		opt.Env = []string{"TINYKEEL_DB_USER=" + t.User, "TINYKEEL_DB_PASSWORD=" + t.Password, "TINYKEEL_DB_NAME=" + t.Name}
 	case "sqlite":
 		path, _ := SQLitePath(t.Domain, t.Rel)
 		ro := ""
@@ -183,7 +183,7 @@ client() { PGPASSWORD="$SKIFF_DB_PASSWORD" PGCONNECT_TIMEOUT=10 timeout 40 psql 
 		// site planted), and only the last statement's rows (sqlite3 prints
 		// results back to back).
 		script = fmt.Sprintf(`trap 'rm -f "$ERR"' EXIT
-command -v sqlite3 >/dev/null 2>&1 || { echo "The sqlite3 command isn't installed; Skiff installs it the first time you open a SQLite database." >&2; exit 1; }
+command -v sqlite3 >/dev/null 2>&1 || { echo "The sqlite3 command isn't installed; TinyKeel installs it the first time you open a SQLite database." >&2; exit 1; }
 client() { timeout 40 runuser -u %s -- sqlite3 %s-batch -bail -header -separator "$(printf '\037')" -newline "$(printf '\036')" -nullvalue "$(printf '\001N\001')" -cmd '.timeout 5000' %s; }`, SiteUser, ro, shell.Quote(path))
 	}
 	script += fmt.Sprintf(`
@@ -192,9 +192,9 @@ set +e
 client 2>"$ERR" | head -c %d
 rc=${PIPESTATUS[0]}
 set -e
-printf '\035SKIFF_ERR\035'
+printf '\035TINYKEEL_ERR\035'
 head -c 4000 "$ERR"
-printf '\035SKIFF_RC=%%s' "$rc"`, MaxResultBytes)
+printf '\035TINYKEEL_RC=%%s' "$rc"`, MaxResultBytes)
 	opt.Stdin = strings.NewReader(input)
 	var out bytes.Buffer
 	start := time.Now()
@@ -202,11 +202,11 @@ printf '\035SKIFF_RC=%%s' "$rc"`, MaxResultBytes)
 		return QueryResult{}, err
 	}
 	res := QueryResult{Took: time.Since(start)}
-	body, rest, ok := strings.Cut(out.String(), "\x1dSKIFF_ERR\x1d")
+	body, rest, ok := strings.Cut(out.String(), "\x1dTINYKEEL_ERR\x1d")
 	if !ok {
 		return res, errors.New("unexpected output from the database client")
 	}
-	errText, rcText, _ := strings.Cut(rest, "\x1dSKIFF_RC=")
+	errText, rcText, _ := strings.Cut(rest, "\x1dTINYKEEL_RC=")
 	rc, _ := strconv.Atoi(strings.TrimSpace(rcText))
 	res.Truncated = len(body) >= MaxResultBytes || rc == 141
 	var perr error
@@ -244,7 +244,7 @@ var (
 	psqlLineRe  = regexp.MustCompile(`^psql:<stdin>:\d+: `)
 )
 
-// cleanDBError drops line numbers, which count the lines Skiff adds before
+// cleanDBError drops line numbers, which count the lines TinyKeel adds before
 // your query.
 func cleanDBError(s string) string {
 	var keep []string

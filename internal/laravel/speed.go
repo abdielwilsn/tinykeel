@@ -10,38 +10,38 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
+	"tinykeel/internal/store"
 )
 
 // Response times. Nginx logs every page request of a site (not static
-// files) with how long it took, to /var/log/nginx/skiff-<domain>.timing.log,
+// files) with how long it took, to /var/log/nginx/tinykeel-<domain>.timing.log,
 // rotated with Nginx's other logs. The Speed page summarizes the last 24
 // hours from it: typical and slowest response times, errors, and the slowest
 // pages.
 
-const timingConfPath = "/etc/nginx/conf.d/skiff-timing.conf"
+const timingConfPath = "/etc/nginx/conf.d/tinykeel-timing.conf"
 
 const (
-	timingBegin = "# skiff:timing begin (managed by Skiff)"
-	timingEnd   = "# skiff:timing end"
+	timingBegin = "# tinykeel:timing begin (managed by TinyKeel)"
+	timingEnd   = "# tinykeel:timing end"
 )
 
 // TimingLog is where a site's response times are logged.
-func TimingLog(domain string) string { return "/var/log/nginx/skiff-" + domain + ".timing.log" }
+func TimingLog(domain string) string { return "/var/log/nginx/tinykeel-" + domain + ".timing.log" }
 
 func timingBlock(site store.Site) string {
 	return fmt.Sprintf(`    %s
     access_log /var/log/nginx/access.log;
-    access_log %s skiff_timed;
+    access_log %s tinykeel_timed;
     %s
 `, timingBegin, TimingLog(site.Domain), timingEnd)
 }
 
 const timingConf = `if [ -d /etc/nginx/conf.d ] && [ ! -f ` + timingConfPath + ` ]; then
-    printf '%s\n' '# Managed by Skiff: one line per request with how long it took (Speed page).' \
-        "log_format skiff_timed '\$msec \$status \$request_time \$body_bytes_sent \$request_method \$request_uri';" > ` + timingConfPath + `
+    printf '%s\n' '# Managed by TinyKeel: one line per request with how long it took (Speed page).' \
+        "log_format tinykeel_timed '\$msec \$status \$request_time \$body_bytes_sent \$request_method \$request_uri';" > ` + timingConfPath + `
     if ! nginx -t >/dev/null 2>&1; then rm -f ` + timingConfPath + `; echo "Nginx didn't accept the timing log format." >&2; exit 1; fi
 fi`
 
@@ -119,9 +119,9 @@ func (d *Deployer) Timings(ctx context.Context, site store.Site, period time.Dur
 	since := time.Now().Add(-period).Unix()
 	script := fmt.Sprintf(`grep -qF %[1]s %[2]s 2>/dev/null && echo logging
 LOG=%[3]s
-for f in "$LOG.1" "$LOG"; do [ -f "$f" ] && cat "$f"; done | awk -v since=%[4]d "$SKIFF_AWK"`, shell.Quote(timingBegin), shell.Quote(NginxConfigPath(site.Domain)), shell.Quote(TimingLog(site.Domain)), since)
+for f in "$LOG.1" "$LOG"; do [ -f "$f" ] && cat "$f"; done | awk -v since=%[4]d "$TINYKEEL_AWK"`, shell.Quote(timingBegin), shell.Quote(NginxConfigPath(site.Domain)), shell.Quote(TimingLog(site.Domain)), since)
 	var out bytes.Buffer
-	if err := d.Exec.Run(ctx, script, executor.Options{Env: []string{"SKIFF_AWK=" + timingAwk}}, &out); err != nil {
+	if err := d.Exec.Run(ctx, script, executor.Options{Env: []string{"TINYKEEL_AWK=" + timingAwk}}, &out); err != nil {
 		return t, err
 	}
 	return parseTimings(t, out.String(), period), nil

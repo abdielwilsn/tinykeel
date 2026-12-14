@@ -9,14 +9,14 @@ import (
 	"strconv"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
+	"tinykeel/internal/store"
 )
 
 // Daemons: any long-running command of a site, such as Horizon
 // (php artisan horizon), Pulse's php artisan pulse:check, a Node worker or a
-// Python consumer. Each runs as skiff-<domain>-daemon-<name>@N.service
+// Python consumer. Each runs as tinykeel-<domain>-daemon-<name>@N.service
 // (N = 1..processes), as the site user in the live release, restarts when it
 // crashes and is restarted on every deploy and rollback, like queue workers.
 // Non-Laravel sites' daemons get the site's .env in their environment, as
@@ -38,7 +38,7 @@ func daemonUnit(domain, name string) string {
 }
 
 func daemonScript(domain, name string) string {
-	return "/usr/local/lib/skiff/" + domain + "-daemon-" + name + ".sh"
+	return "/usr/local/lib/tinykeel/" + domain + "-daemon-" + name + ".sh"
 }
 
 // ApplyDaemons makes the site's daemons match its settings: writes each
@@ -65,28 +65,28 @@ func (d *Deployer) ApplyDaemons(ctx context.Context, w io.Writer, site store.Sit
 	q := shell.Quote
 	var b strings.Builder
 	b.WriteString(locate(site.Domain))
-	fmt.Fprintf(&b, "P=%s\nD=%s\nWANTS=%s/multi-user.target.wants\nmkdir -p /usr/local/lib/skiff\nshopt -s nullglob\nKEEP=\" \"\n", q(p), q(site.Domain), unitDir)
+	fmt.Fprintf(&b, "P=%s\nD=%s\nWANTS=%s/multi-user.target.wants\nmkdir -p /usr/local/lib/tinykeel\nshopt -s nullglob\nKEEP=\" \"\n", q(p), q(site.Domain), unitDir)
 	for _, dm := range site.Daemons {
 		envExec := ""
 		if !site.IsLaravel() {
-			// As for app servers: the .env is read by "skiff env-exec" running
+			// As for app servers: the .env is read by "tinykeel env-exec" running
 			// as the site user, so a link the site planted can't make root
 			// read another file.
-			envExec = SkiffBin + " env-exec $SITE/shared/.env "
+			envExec = TinyKeelBin + " env-exec $SITE/shared/.env "
 		}
-		start := fmt.Sprintf("#!/bin/bash\n# Managed by Skiff: daemon %s of %s\nexport PATH=%s\nexec %s\n",
+		start := fmt.Sprintf("#!/bin/bash\n# Managed by TinyKeel: daemon %s of %s\nexport PATH=%s\nexec %s\n",
 			dm.Name, site.Domain, runtimePath(site), strings.TrimSpace(dm.Command))
 		fmt.Fprintf(&b, `
 N=%[1]s
 COUNT=%[2]d
 KEEP="$KEEP$N "
-cat > %[3]s <<'SKIFF_START_EOF'
-%[4]sSKIFF_START_EOF
+cat > %[3]s <<'TINYKEEL_START_EOF'
+%[4]sTINYKEEL_START_EOF
 chmod 755 %[3]s
 cat > %[5]s/$P$N@.service <<EOF
-# Managed by Skiff
+# Managed by TinyKeel
 [Unit]
-Description=Skiff daemon $N (%%i) for $D
+Description=TinyKeel daemon $N (%%i) for $D
 After=network.target
 
 [Service]
@@ -95,7 +95,7 @@ User=%[6]s
 Group=%[6]s
 WorkingDirectory=$APP
 Environment=PATH=%[7]s
-Environment=SKIFF_PROCESS=%%i
+Environment=TINYKEEL_PROCESS=%%i
 ExecStart=%[8]s%[9]s
 Restart=always
 RestartSec=3
@@ -135,7 +135,7 @@ sleep 2
 for N in $KEEP; do
     echo "$N: $(systemctl list-units --plain --no-legend --state=active "$P$N@*.service" | wc -l) running"
 done
-true`, unitDir, `"/usr/local/lib/skiff/$D-daemon-$N.sh"`)
+true`, unitDir, `"/usr/local/lib/tinykeel/$D-daemon-$N.sh"`)
 	return d.run(ctx, w, b.String(), executor.Options{})
 }
 

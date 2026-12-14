@@ -14,7 +14,7 @@
 <div class="empty">
   <span class="callout-icon">{{template "i-db"}}</span>
   <h2>Create the database first</h2>
-  <p class="muted">Imports go into a database Skiff manages. Create the site (or a database on the <a href="/databases">Databases</a> page), then come back. SQLite files show up once their site has been deployed.</p>
+  <p class="muted">Imports go into a database TinyKeel manages. Create the site (or a database on the <a href="/databases">Databases</a> page), then come back. SQLite files show up once their site has been deployed.</p>
 </div>
 {{else}}
 <form method="post" action="/backups/import" class="card" id="import-form" data-csrf="{{$csrf}}">
@@ -25,7 +25,7 @@
       <select name="source" required>
         {{range $d.Sources}}<option value="{{.ID}}" {{if eq .ID $d.Selected}}selected{{end}}>{{.Label}} · {{.KindLabel}}{{with .SiteDomain}} · {{.}}{{end}}</option>{{end}}
       </select>
-      <span class="field-hint">Everything in this database is replaced. Skiff takes a safety backup of it first, so you can undo the import from the Backups page.</span>
+      <span class="field-hint">Everything in this database is replaced. TinyKeel takes a safety backup of it first, so you can undo the import from the Backups page.</span>
     </label>
 
     <fieldset class="choices">

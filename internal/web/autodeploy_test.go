@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 func signBody(secret, body string) string {

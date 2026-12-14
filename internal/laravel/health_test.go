@@ -21,8 +21,8 @@ os=Ubuntu 24.04.1 LTS
 svc=nginx.service active
 svc=php8.4-fpm.service active
 svc=mysql.service failed
-unit=skiff-app.example.com-worker@1.service active
-unit=skiff-app.example.com-app.service failed
+unit=tinykeel-app.example.com-worker@1.service active
+unit=tinykeel-app.example.com-app.service failed
 `
 
 func TestParseHealth(t *testing.T) {

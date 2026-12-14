@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 // Framework is a preset on the New site form: it picks the project type and
@@ -53,9 +53,9 @@ func FrameworkByID(id string) Framework {
 // DefaultJSDeployScript installs dependencies with the project's package
 // manager and runs its build script, if it has one. Used for Node apps and
 // static sites.
-const DefaultJSDeployScript = `# Runs as the "skiff" user inside the new release, with this site's Node.js
+const DefaultJSDeployScript = `# Runs as the "tinykeel" user inside the new release, with this site's Node.js
 # first on PATH. Any failing command stops the deploy.
-# Available: $SKIFF_SITE_PATH $SKIFF_BRANCH $SKIFF_DOMAIN $SKIFF_NODE
+# Available: $TINYKEEL_SITE_PATH $TINYKEEL_BRANCH $TINYKEEL_DOMAIN $TINYKEEL_NODE
 
 [ -f package.json ] || { echo "No package.json; nothing to install or build."; exit 0; }
 

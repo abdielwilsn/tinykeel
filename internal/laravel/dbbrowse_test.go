@@ -115,7 +115,7 @@ func TestQueryReadOnlyAndCredentials(t *testing.T) {
 	d := &Deployer{Exec: rec}
 	tgt := DBTarget{Kind: "mysql", Name: "app", User: "app", Password: "s3cret"}
 	_, _ = d.Query(context.Background(), tgt, "DELETE FROM users;;  ", true)
-	if strings.Contains(rec.scripts[0], "s3cret") || !strings.Contains(strings.Join(rec.env[0], " "), "SKIFF_DB_PASSWORD=s3cret") {
+	if strings.Contains(rec.scripts[0], "s3cret") || !strings.Contains(strings.Join(rec.env[0], " "), "TINYKEEL_DB_PASSWORD=s3cret") {
 		t.Error("the password must go through the environment, not the script")
 	}
 	if in := rec.stdin[0]; !strings.Contains(in, "START TRANSACTION READ ONLY;\nDELETE FROM users;\nROLLBACK;") {
@@ -128,7 +128,7 @@ func TestQueryReadOnlyAndCredentials(t *testing.T) {
 	}
 	lite := DBTarget{Kind: "sqlite", Domain: "app.example.com", Rel: "database/database.sqlite"}
 	_, _ = d.Query(context.Background(), lite, "SELECT 1", true)
-	if s := rec.scripts[2]; !strings.Contains(s, "runuser -u skiff -- sqlite3 -readonly") {
+	if s := rec.scripts[2]; !strings.Contains(s, "runuser -u tinykeel -- sqlite3 -readonly") {
 		t.Errorf("sqlite should be read-only, as the site user: %s", s)
 	}
 	if _, err := d.Query(context.Background(), DBTarget{Kind: "sqlite", Domain: "x", Rel: "/etc/shadow"}, "SELECT 1", true); err == nil {

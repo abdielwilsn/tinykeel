@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 // Turning Reverb on writes its .env settings, starts the service and adds
@@ -54,7 +54,7 @@ func TestReverbOnOff(t *testing.T) {
 	sitePostForm(s, withSite(s.setReverb, site.ID), url.Values{"on": {"0"}})
 	waitJobs(t, s)
 	cur, _ = s.st.Site(site.ID)
-	if cur.Reverb || f.ran("disable --now 'skiff-app.example.com-reverb.service'") != 1 {
+	if cur.Reverb || f.ran("disable --now 'tinykeel-app.example.com-reverb.service'") != 1 {
 		t.Errorf("Reverb still on (%v) or not stopped", cur.Reverb)
 	}
 

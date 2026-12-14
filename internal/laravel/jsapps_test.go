@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 var nodeSite = store.Site{ID: 1, Domain: "app.example.com", Repo: "o/next", Branch: "main", NodeVersion: "24",
@@ -52,12 +52,12 @@ func TestNginxConfigPerKind(t *testing.T) {
 	if c := NginxConfig(nodeSite); !strings.Contains(c, "proxy_pass http://127.0.0.1:4101;") || strings.Contains(c, "fastcgi") {
 		t.Errorf("node config:\n%s", c)
 	}
-	if c := NginxConfig(staticSite); !strings.Contains(c, "root /home/skiff/spa.example.com/current/dist;") || !strings.Contains(c, "/index.html;") {
+	if c := NginxConfig(staticSite); !strings.Contains(c, "root /home/tinykeel/spa.example.com/current/dist;") || !strings.Contains(c, "/index.html;") {
 		t.Errorf("static config:\n%s", c)
 	}
 	plain := staticSite
 	plain.OutputDir = "."
-	if c := NginxConfig(plain); !strings.Contains(c, "root /home/skiff/spa.example.com/current;") {
+	if c := NginxConfig(plain); !strings.Contains(c, "root /home/tinykeel/spa.example.com/current;") {
 		t.Errorf("plain HTML root:\n%s", c)
 	}
 }
@@ -69,7 +69,7 @@ func TestDeployNodeApp(t *testing.T) {
 	}
 	all := strings.Join(rec.scripts, "\n----\n")
 	stdin := strings.Join(rec.stdin, "\n----\n")
-	for _, want := range []string{"skiff-app.example.com-app.service", "ExecStart=/usr/local/bin/skiff env-exec $SITE/shared/.env /usr/local/lib/skiff/app.example.com-start.sh", "http://127.0.0.1:4101/", "STRIP=false"} {
+	for _, want := range []string{"tinykeel-app.example.com-app.service", "ExecStart=/usr/local/bin/tinykeel env-exec $SITE/shared/.env /usr/local/lib/tinykeel/app.example.com-start.sh", "http://127.0.0.1:4101/", "STRIP=false"} {
 		if !strings.Contains(all, want) {
 			t.Errorf("node deploy scripts missing %q", want)
 		}
@@ -95,7 +95,7 @@ func (e *nodeExec) Run(ctx context.Context, script string, opt executor.Options,
 	if strings.HasPrefix(script, "readlink ") {
 		io.WriteString(w, "releases/20260101000000\n")
 	}
-	if strings.Contains(script, "systemctl restart skiff-app.example.com-app.service") {
+	if strings.Contains(script, "systemctl restart tinykeel-app.example.com-app.service") {
 		e.starts++
 		if e.starts == 1 {
 			return errors.New("exit status 1")
@@ -128,7 +128,7 @@ func TestDeployStaticSite(t *testing.T) {
 	if strings.Contains(all, "-app.service") || strings.Contains(all, "-fpm reload") || strings.Contains(all, `PHP="8.`) {
 		t.Error("a static site must not start an app or touch PHP")
 	}
-	if !strings.Contains(all, `root /home/skiff/spa.example.com/current/dist;`) {
+	if !strings.Contains(all, `root /home/tinykeel/spa.example.com/current/dist;`) {
 		t.Error("existing static configs should get their root updated to the output folder")
 	}
 	noNode := staticSite
@@ -147,11 +147,11 @@ func TestApplyLaravelProcesses(t *testing.T) {
 	}
 	s := rec.scripts[0]
 	for _, want := range []string{
-		"P=skiff-app.example.com",
+		"P=tinykeel-app.example.com",
 		"$P-worker@.service <<EOF",
 		"ExecStart=/usr/bin/env php artisan queue:work redis --queue=high,default --tries=3",
 		"WorkingDirectory=$APP",
-		"Environment=PATH=/opt/skiff/php/8.4:/opt/skiff/node/24/bin:",
+		"Environment=PATH=/opt/tinykeel/php/8.4:/opt/tinykeel/node/24/bin:",
 		"COUNT=2",
 		"OnCalendar=*-*-* *:*:00",
 		"ExecStart=/usr/bin/env php artisan schedule:run",

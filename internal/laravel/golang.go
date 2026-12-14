@@ -6,14 +6,14 @@ import (
 	"io"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 // Go apps are compiled on the server with the latest stable Go, downloaded
 // from dl.google.com (checksum-verified against go.dev's index, or its
 // official mirror golang.google.cn) into
-// /opt/skiff/go the first time a Go site deploys, and checked for updates at
+// /opt/tinykeel/go the first time a Go site deploys, and checked for updates at
 // most once a week. A go.mod that asks for a newer Go gets it through Go's
 // own toolchain switching (GOTOOLCHAIN=auto), verified by Go's checksum
 // database and kept in the module cache.
@@ -23,7 +23,7 @@ import (
 // sites in the site user's ~/go. The release gets the binary as bin/app.
 
 const (
-	goDir     = "/opt/skiff/go"
+	goDir     = "/opt/tinykeel/go"
 	goBin     = goDir + "/bin"
 	siteGoDir = SitesRoot + "/go" // the site user's GOPATH: the module cache
 )
@@ -127,9 +127,9 @@ func withGo(site store.Site, script string) string {
 
 // DefaultGoDeployScript builds the front end (if any) and the app's main
 // package into bin/app.
-const DefaultGoDeployScript = `# Runs as the "skiff" user inside the new release, with Go (and Node.js, if
+const DefaultGoDeployScript = `# Runs as the "tinykeel" user inside the new release, with Go (and Node.js, if
 # this site has a version) on PATH. Any failing command stops the deploy.
-# Available: $SKIFF_SITE_PATH $SKIFF_BRANCH $SKIFF_DOMAIN $SKIFF_SHARED_PATH
+# Available: $TINYKEEL_SITE_PATH $TINYKEEL_BRANCH $TINYKEEL_DOMAIN $TINYKEEL_SHARED_PATH
 #
 # The build cache ($GOCACHE) is kept between deploys, so only what changed is
 # recompiled.

@@ -9,29 +9,29 @@ import (
 	"io"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
+	"tinykeel/internal/store"
 )
 
 const (
-	SiteUser  = "skiff"       // unprivileged user every site runs as
-	SitesRoot = "/home/skiff" // each site lives in SitesRoot/<domain>
+	SiteUser  = "tinykeel"       // unprivileged user every site runs as
+	SitesRoot = "/home/tinykeel" // each site lives in SitesRoot/<domain>
 )
 
 func SitePath(domain string) string        { return SitesRoot + "/" + domain }
-func NginxConfigPath(domain string) string { return "/etc/nginx/sites-available/skiff-" + domain }
+func NginxConfigPath(domain string) string { return "/etc/nginx/sites-available/tinykeel-" + domain }
 func nginxEnabledPath(domain string) string {
-	return "/etc/nginx/sites-enabled/skiff-" + domain
+	return "/etc/nginx/sites-enabled/tinykeel-" + domain
 }
 func fpmSocket(php string) string { return "/run/php/php" + php + "-fpm-" + SiteUser + ".sock" }
 
 // DefaultDeployScript runs after the latest commit is checked out. Users can
 // edit it per site, like Forge's deploy script.
-const DefaultDeployScript = `# Runs as the "skiff" user inside the site directory, after Skiff has
+const DefaultDeployScript = `# Runs as the "tinykeel" user inside the site directory, after TinyKeel has
 # fetched the latest commit. Any failing command stops the deploy.
 # php, composer, node and npm are the versions chosen for this site.
-# Available: $SKIFF_SITE_PATH $SKIFF_BRANCH $SKIFF_DOMAIN $SKIFF_PHP $SKIFF_NODE
+# Available: $TINYKEEL_SITE_PATH $TINYKEEL_BRANCH $TINYKEEL_DOMAIN $TINYKEEL_PHP $TINYKEEL_NODE
 
 composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
@@ -58,10 +58,10 @@ php artisan optimize
 
 // PreviousDefaultDeployScripts are earlier versions of DefaultDeployScript.
 // Sites still using one unchanged are upgraded to the current default.
-var PreviousDefaultDeployScripts = []string{`# Runs as the "skiff" user inside the site directory, after Skiff has
+var PreviousDefaultDeployScripts = []string{`# Runs as the "tinykeel" user inside the site directory, after TinyKeel has
 # fetched the latest commit. Any failing command stops the deploy.
 # php, composer, node and npm are the versions chosen for this site.
-# Available: $SKIFF_SITE_PATH $SKIFF_BRANCH $SKIFF_DOMAIN $SKIFF_PHP $SKIFF_NODE
+# Available: $TINYKEEL_SITE_PATH $TINYKEEL_BRANCH $TINYKEEL_DOMAIN $TINYKEEL_PHP $TINYKEEL_NODE
 
 composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
@@ -77,9 +77,9 @@ fi
 
 php artisan migrate --force
 php artisan optimize
-`, `# Runs as the "skiff" user inside the site directory, after Skiff has
+`, `# Runs as the "tinykeel" user inside the site directory, after TinyKeel has
 # fetched the latest commit. Any failing command stops the deploy.
-# Available: $SKIFF_SITE_PATH $SKIFF_BRANCH $SKIFF_DOMAIN $SKIFF_PHP
+# Available: $TINYKEEL_SITE_PATH $TINYKEEL_BRANCH $TINYKEEL_DOMAIN $TINYKEEL_PHP
 
 composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
@@ -116,7 +116,7 @@ export DEBIAN_FRONTEND=noninteractive
 export COMPOSER_ALLOW_SUPERUSER=1
 
 if ! command -v apt-get >/dev/null 2>&1; then
-    echo "Skiff currently supports Ubuntu servers only." >&2
+    echo "TinyKeel currently supports Ubuntu servers only." >&2
     exit 1
 fi
 
@@ -212,7 +212,7 @@ func (d *Deployer) Provision(ctx context.Context, w io.Writer) error {
 
 // ---- sites -----------------------------------------------------------------
 
-const nginxTemplate = `# Managed by Skiff. Created on the first deploy; your edits are kept afterwards.
+const nginxTemplate = `# Managed by TinyKeel. Created on the first deploy; your edits are kept afterwards.
 server {
     listen 80;
     listen [::]:80;
@@ -252,7 +252,7 @@ server {
 }
 `
 
-const nodeNginxTemplate = `# Managed by Skiff. Created on the first deploy; your edits are kept afterwards.
+const nodeNginxTemplate = `# Managed by TinyKeel. Created on the first deploy; your edits are kept afterwards.
 server {
     listen 80;
     listen [::]:80;
@@ -277,7 +277,7 @@ server {
 }
 `
 
-const pythonNginxTemplate = `# Managed by Skiff. Created on the first deploy; your edits are kept afterwards.
+const pythonNginxTemplate = `# Managed by TinyKeel. Created on the first deploy; your edits are kept afterwards.
 server {
     listen 80;
     listen [::]:80;
@@ -314,7 +314,7 @@ server {
 }
 `
 
-const rustNginxTemplate = `# Managed by Skiff. Created on the first deploy; your edits are kept afterwards.
+const rustNginxTemplate = `# Managed by TinyKeel. Created on the first deploy; your edits are kept afterwards.
 server {
     listen 80;
     listen [::]:80;
@@ -353,7 +353,7 @@ server {
 }
 `
 
-const staticNginxTemplate = `# Managed by Skiff. Created on the first deploy; your edits are kept afterwards.
+const staticNginxTemplate = `# Managed by TinyKeel. Created on the first deploy; your edits are kept afterwards.
 server {
     listen 80;
     listen [::]:80;
@@ -452,7 +452,7 @@ func (d *Deployer) ReadEnv(ctx context.Context, site store.Site) (string, error)
 // cache if the app uses one.
 func (d *Deployer) WriteEnv(ctx context.Context, site store.Site, content string) error {
 	script := locate(site.Domain) + `test -d "$SITE" || { echo "The site has not been deployed yet." >&2; exit 1; }
-tmp=$(mktemp "$(dirname "$ENVF")/.env.skiff.XXXXXX")
+tmp=$(mktemp "$(dirname "$ENVF")/.env.tinykeel.XXXXXX")
 cat > "$tmp"
 chmod 640 "$tmp"
 mv "$tmp" "$ENVF"
