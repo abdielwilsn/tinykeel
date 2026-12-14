@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 func TestCronCalendar(t *testing.T) {
@@ -62,13 +62,13 @@ func TestProtect(t *testing.T) {
 	}
 	site := store.Site{Domain: "staging.example.com", Protect: &store.Protect{Username: "team", Hash: "$2a$10$abc", AllowIPs: []string{"203.0.113.7"}}}
 	b := protectBlock(site)
-	for _, want := range []string{"if ($skiff_allow_staging_example_com) { set $skiff_auth off; }", "acme-challenge", "auth_basic $skiff_auth;", "auth_basic_user_file /etc/nginx/skiff-auth/staging.example.com;"} {
+	for _, want := range []string{"if ($tinykeel_allow_staging_example_com) { set $tinykeel_auth off; }", "acme-challenge", "auth_basic $tinykeel_auth;", "auth_basic_user_file /etc/nginx/tinykeel-auth/staging.example.com;"} {
 		if !strings.Contains(b, want) {
 			t.Errorf("block lacks %q:\n%s", want, b)
 		}
 	}
 	a := allowConfig(site)
-	for _, want := range []string{"geo $skiff_allow_staging_example_com", "127.0.0.1 1;", "203.0.113.7 1;"} {
+	for _, want := range []string{"geo $tinykeel_allow_staging_example_com", "127.0.0.1 1;", "203.0.113.7 1;"} {
 		if !strings.Contains(a, want) {
 			t.Errorf("geo lacks %q", want)
 		}

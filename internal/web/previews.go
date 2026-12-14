@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/github"
-	"skiff/internal/laravel"
-	"skiff/internal/notify"
-	"skiff/internal/store"
+	"tinykeel/internal/github"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/notify"
+	"tinykeel/internal/store"
 )
 
 // Pull request previews. With previews on, every pull request in the
@@ -24,7 +24,7 @@ import (
 // deployed on every push to it, and deleted when it closes or merges. Each
 // has its own database, Redis prefix and copy of production's .env, like
 // staging; HTTPS if production has it; and production's password
-// protection, if any. Skiff comments the link on the pull request.
+// protection, if any. TinyKeel comments the link on the pull request.
 
 // MaxPreviews bounds the previews running at once.
 const MaxPreviews = 5
@@ -79,7 +79,7 @@ func (s *Server) setPreviews(w http.ResponseWriter, r *http.Request, _ store.Ses
 	redirect(w, r, back)
 }
 
-// pullRequestEvent is the part of GitHub's pull_request payload Skiff uses.
+// pullRequestEvent is the part of GitHub's pull_request payload TinyKeel uses.
 type pullRequestEvent struct {
 	Action      string `json:"action"`
 	Number      int    `json:"number"`
@@ -183,7 +183,7 @@ func (s *Server) handlePullRequest(prod store.Site, body []byte) (int, string) {
 		go func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 			defer cancel()
-			msg := fmt.Sprintf("🚢 **Preview:** %s\n\nDeployed by Skiff from `%s` on every push to this pull request, with its own database. It's removed when the pull request closes.", link, p.PullRequest.Head.Ref)
+			msg := fmt.Sprintf("🚢 **Preview:** %s\n\nDeployed by TinyKeel from `%s` on every push to this pull request, with its own database. It's removed when the pull request closes.", link, p.PullRequest.Head.Ref)
 			if err := github.Comment(ctx, token, prod.Repo, p.Number, msg); err != nil {
 				slog.Warn("comment preview link", "pr", p.Number, "err", err)
 			}

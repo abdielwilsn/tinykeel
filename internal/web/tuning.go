@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 // The Server page's Performance card: how many PHP requests run at once and

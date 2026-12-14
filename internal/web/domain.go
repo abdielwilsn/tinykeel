@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 // changeDomain moves a site to another domain (see laravel.MoveSite). A site

@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 func useImportRoot(t *testing.T) string {
@@ -127,7 +127,7 @@ func TestImportFromServerFolder(t *testing.T) {
 	if len(files) != 1 || files[0].Name != "old-server.sql.gz" {
 		t.Fatalf("listed: %+v", files)
 	}
-	for _, name := range []string{"passwd.sql", "../skiff.db", "upload-0123456789abcdef0123456789abcdef.part"} {
+	for _, name := range []string{"passwd.sql", "../tinykeel.db", "upload-0123456789abcdef0123456789abcdef.part"} {
 		form := url.Values{"source": {"mysql:app_example_com"}, "file": {name}, "confirm": {"1"}}
 		sitePostForm(s, s.startImport, form)
 	}

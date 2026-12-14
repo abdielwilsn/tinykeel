@@ -41,7 +41,7 @@
       {{end}}
     </div>
     <div class="card-footer">
-      <span>{{if $st.Firewall}}Saving replaces Skiff's rules with these.{{else}}Check your provider's cloud firewall too, if it has one.{{end}}</span>
+      <span>{{if $st.Firewall}}Saving replaces TinyKeel's rules with these.{{else}}Check your provider's cloud firewall too, if it has one.{{end}}</span>
       <div class="actions">
         {{if $st.Firewall}}<button class="btn ghost" name="on" value="0" formnovalidate data-confirm="Turn the firewall off? Every port that something listens on becomes reachable.">Turn off</button>{{end}}
         <button class="btn primary" name="on" value="1" {{if $d.Busy}}disabled{{end}}>{{if $st.Firewall}}Save rules{{else}}Turn on firewall{{end}}</button>
@@ -63,7 +63,7 @@
           <tbody>
           {{range $st.Jails}}{{$jail := .Name}}
           <tr>
-            <td><strong>{{if eq .Name "sshd"}}SSH{{else if eq .Name "skiff-panel"}}Panel login{{else}}{{.Name}}{{end}}</strong> <span class="subtle mono small">{{.Name}}</span></td>
+            <td><strong>{{if eq .Name "sshd"}}SSH{{else if eq .Name "tinykeel-panel"}}Panel login{{else}}{{.Name}}{{end}}</strong> <span class="subtle mono small">{{.Name}}</span></td>
             <td>{{.Failed}}</td>
             <td>{{.TotalBanned}}</td>
             <td>{{range .Banned}}<form method="post" action="/security/unban" class="ban-chip"><input type="hidden" name="csrf" value="{{$csrf}}"><input type="hidden" name="jail" value="{{$jail}}"><input type="hidden" name="ip" value="{{.}}"><code>{{.}}</code><button class="linklike small" title="Lift this ban" data-confirm="Lift the ban on {{.}}?">Unban</button></form>{{else}}<span class="muted">None</span>{{end}}</td>

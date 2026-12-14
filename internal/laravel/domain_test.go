@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 func TestEnvForDomainChange(t *testing.T) {
@@ -18,7 +18,7 @@ func TestEnvForDomainChange(t *testing.T) {
 		"SESSION_DOMAIN=.app.krave.ng",
 		"SANCTUM_STATEFUL_DOMAINS=app.krave.ng,admin.krave.ng",
 		"MAIL_FROM_ADDRESS=hello@app.krave.ng",
-		"DB_DATABASE=/home/skiff/app.krave.ng/shared/database/database.sqlite",
+		"DB_DATABASE=/home/tinykeel/app.krave.ng/shared/database/database.sqlite",
 		"FRONTEND_URL=https://myapp.krave.ng",
 		"# a comment about app.krave.ng",
 	}, "\n")
@@ -28,9 +28,9 @@ func TestEnvForDomainChange(t *testing.T) {
 		"APP_URL=http://use.krave.ng",
 		"SESSION_DOMAIN=.use.krave.ng",
 		"SANCTUM_STATEFUL_DOMAINS=use.krave.ng,admin.krave.ng",
-		"MAIL_FROM_ADDRESS=hello@app.krave.ng",                                 // mail keeps its address
-		"DB_DATABASE=/home/skiff/use.krave.ng/shared/database/database.sqlite", // the file moved with the site
-		"FRONTEND_URL=https://myapp.krave.ng",                                  // another domain that merely contains it
+		"MAIL_FROM_ADDRESS=hello@app.krave.ng",                                    // mail keeps its address
+		"DB_DATABASE=/home/tinykeel/use.krave.ng/shared/database/database.sqlite", // the file moved with the site
+		"FRONTEND_URL=https://myapp.krave.ng",                                     // another domain that merely contains it
 		"# a comment about app.krave.ng",
 	}, "\n")
 	if out != want {
@@ -76,10 +76,10 @@ func TestMoveSiteChecksFirst(t *testing.T) {
 	}
 	all := strings.Join(f.scripts, "\n----\n")
 	for _, want := range []string{
-		"P=skiff-app.krave.ng",                             // the old units stop
+		"P=tinykeel-app.krave.ng",                          // the old units stop
 		`mv -T -- "$OLD" "$NEW"`, `ln -s -- "$NEW" "$OLD"`, // folder moves, link stays
-		"/var/lib/skiff/repos/use.krave.ng", // git cache follows
-		`-lname "$OLD/*"`,                   // releases' links repointed
+		"/var/lib/tinykeel/repos/use.krave.ng", // git cache follows
+		`-lname "$OLD/*"`,                      // releases' links repointed
 	} {
 		if !strings.Contains(all, want) {
 			t.Errorf("move lacks %q", want)

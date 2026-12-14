@@ -1,4 +1,4 @@
-// Package notify sends Skiff's notifications (a deploy failed, the disk is
+// Package notify sends TinyKeel's notifications (a deploy failed, the disk is
 // filling up…) by email and to chat apps.
 package notify
 
@@ -224,7 +224,7 @@ func postJSON(ctx context.Context, u string, v any) error {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "Skiff")
+	req.Header.Set("User-Agent", "TinyKeel")
 	resp, err := client.Do(req)
 	if err != nil {
 		// Don't repeat the URL: it is the secret for these services.
@@ -263,7 +263,7 @@ func sendSlack(ctx context.Context, u string, m Message) error {
 		text += "\n```" + clip(m.Detail, 2500) + "```"
 	}
 	if m.Link != "" {
-		text += fmt.Sprintf("\n<%s|Open in Skiff>", m.Link)
+		text += fmt.Sprintf("\n<%s|Open in TinyKeel>", m.Link)
 	}
 	return postJSON(ctx, u, map[string]any{"text": text})
 }
@@ -320,7 +320,7 @@ func sendEmail(ctx context.Context, c Config, m Message) error {
 	if from == "" {
 		from = c.SMTPUser
 		if _, err := mail.ParseAddress(from); err != nil {
-			from = "skiff@" + strings.TrimPrefix(c.SMTPHost, "smtp.")
+			from = "tinykeel@" + strings.TrimPrefix(c.SMTPHost, "smtp.")
 		}
 	}
 	fromAddr, err := mail.ParseAddress(from)
@@ -337,9 +337,9 @@ func sendEmail(ctx context.Context, c Config, m Message) error {
 		body.WriteString("\n\n" + clip(m.Detail, 8000))
 	}
 	if m.Link != "" {
-		body.WriteString("\n\nOpen in Skiff: " + m.Link)
+		body.WriteString("\n\nOpen in TinyKeel: " + m.Link)
 	}
-	body.WriteString("\n\n-- \nSent by Skiff")
+	body.WriteString("\n\n-- \nSent by TinyKeel")
 	if m.Server != "" {
 		body.WriteString(" on " + m.Server)
 	}

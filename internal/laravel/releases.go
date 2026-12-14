@@ -11,20 +11,20 @@ import (
 	"sync"
 	"time"
 
-	"skiff/internal/executor"
-	"skiff/internal/github"
-	"skiff/internal/shell"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/github"
+	"tinykeel/internal/shell"
+	"tinykeel/internal/store"
 )
 
 // Release-based deploys. Each site directory looks like:
 //
-//	/home/skiff/<domain>/
+//	/home/tinykeel/<domain>/
 //	  current -> releases/20261122141530   what Nginx serves
 //	  releases/<id>/                        one checkout per deploy
 //	  shared/.env, shared/storage/,         state every release links to
 //	  shared/database/database.sqlite
-//	/var/lib/skiff/repos/<domain>/          git cache, root only, so fetches
+//	/var/lib/tinykeel/repos/<domain>/          git cache, root only, so fetches
 //	                                        stay small and the GitHub token
 //	                                        never reaches the site user
 //
@@ -35,7 +35,7 @@ import (
 
 // RepoCacheRoot holds each site's git cache, root-only, so the GitHub token
 // used to fetch never reaches the site user.
-const RepoCacheRoot = "/var/lib/skiff/repos"
+const RepoCacheRoot = "/var/lib/tinykeel/repos"
 
 func repoCachePath(domain string) string { return RepoCacheRoot + "/" + domain }
 
@@ -57,7 +57,7 @@ func ValidReleaseID(id string) bool { return releaseIDRe.MatchString(id) }
 type Release struct {
 	ID       string    // directory name, a UTC timestamp
 	Revision string    // "abc1234 commit subject"
-	Commit   string    // full commit hash; "" for releases built before Skiff recorded it
+	Commit   string    // full commit hash; "" for releases built before TinyKeel recorded it
 	Current  bool      // what the site serves now
 	Built    time.Time // parsed from ID
 }
@@ -162,9 +162,9 @@ git -C "$CACHE" log -1 --format='Commit %%h: %%s (%%an, %%cr)'
 EXPORT="$(mktemp -d %[8]s/.export.XXXXXX)"
 trap 'rm -rf -- "$EXPORT"' EXIT
 ( umask 022 && git --git-dir="$CACHE/.git" --work-tree="$EXPORT" checkout -f HEAD -- . )
-git -C "$CACHE" log -1 --format='%%h %%s' > "$EXPORT/.skiff-revision"
-git -C "$CACHE" rev-parse HEAD > "$EXPORT/.skiff-commit"
-chmod 644 "$EXPORT/.skiff-revision" "$EXPORT/.skiff-commit"
+git -C "$CACHE" log -1 --format='%%h %%s' > "$EXPORT/.tinykeel-revision"
+git -C "$CACHE" rev-parse HEAD > "$EXPORT/.tinykeel-commit"
+chmod 644 "$EXPORT/.tinykeel-revision" "$EXPORT/.tinykeel-commit"
 # The site user creates and fills the release, with a clean environment and
 # the usual umask (the cache above is 077), keeping the files' modes so Nginx
 # and PHP-FPM can read them.
@@ -180,7 +180,7 @@ echo "Building release %[5]s"`, q(dir), q(site.Branch), q(github.CloneURL(site.R
 		if token == "" {
 			fmt.Fprintln(w, "\nHint: private repositories need GitHub connected in Settings → GitHub.")
 		} else {
-			fmt.Fprintln(w, "\nHint: if git couldn't read a username, GitHub rejected Skiff's access token (revoked, or the OAuth app changed). Disconnect and reconnect GitHub in Settings → GitHub.")
+			fmt.Fprintln(w, "\nHint: if git couldn't read a username, GitHub rejected TinyKeel's access token (revoked, or the OAuth app changed). Disconnect and reconnect GitHub in Settings → GitHub.")
 		}
 		d.discardRelease(ctx, w, rel)
 		return fmt.Errorf("fetch code: %w", err)
@@ -280,7 +280,7 @@ echo "current -> $(readlink current)"`, shell.Quote(dir), shell.Quote("releases/
 }
 
 // configureNginx writes the site's Nginx config if it doesn't exist yet, or
-// brings the parts Skiff owns up to date (document root, PHP-FPM socket,
+// brings the parts TinyKeel owns up to date (document root, PHP-FPM socket,
 // header buffers) while keeping other edits, e.g. certbot's. Then it reloads
 // Nginx, and PHP-FPM for Laravel sites (which also clears OPcache).
 func (d *Deployer) configureNginx(ctx context.Context, w io.Writer, site store.Site) error {
@@ -497,14 +497,14 @@ echo "OK"`, q(dir), q(rel), site.Domain, kind)
 
 	step(w, "Running deploy script")
 	env := []string{
-		"SKIFF_SITE_PATH=" + rel, // the code being deployed (the script's working directory)
-		"SKIFF_RELEASE=" + id,
-		"SKIFF_SHARED_PATH=" + dir + "/shared",
-		"SKIFF_BRANCH=" + site.Branch,
-		"SKIFF_DOMAIN=" + site.Domain,
-		"SKIFF_PHP=" + site.PHPVersion,
-		"SKIFF_NODE=" + site.NodeVersion,
-		"SKIFF_PYTHON=" + site.PythonVersion,
+		"TINYKEEL_SITE_PATH=" + rel, // the code being deployed (the script's working directory)
+		"TINYKEEL_RELEASE=" + id,
+		"TINYKEEL_SHARED_PATH=" + dir + "/shared",
+		"TINYKEEL_BRANCH=" + site.Branch,
+		"TINYKEEL_DOMAIN=" + site.Domain,
+		"TINYKEEL_PHP=" + site.PHPVersion,
+		"TINYKEEL_NODE=" + site.NodeVersion,
+		"TINYKEEL_PYTHON=" + site.PythonVersion,
 		"COMPOSER_NO_INTERACTION=1",
 		"NPM_CONFIG_UPDATE_NOTIFIER=false",
 		"NPM_CONFIG_FUND=false",
@@ -514,7 +514,7 @@ echo "OK"`, q(dir), q(rel), site.Domain, kind)
 		banner = `echo "Using PHP $(php -r 'echo PHP_VERSION;')"` + "\n"
 	}
 	if site.IsPython() {
-		banner += `echo "Using $(uv --version) with Python $(uv python find "$SKIFF_PYTHON")"` + "\n"
+		banner += `echo "Using $(uv --version) with Python $(uv python find "$TINYKEEL_PYTHON")"` + "\n"
 	}
 	if site.IsRust() {
 		banner += `echo "Using $(rustc --version)"` + "\n"
@@ -527,7 +527,7 @@ echo "OK"`, q(dir), q(rel), site.Domain, kind)
 		return fmt.Errorf("deploy script: %w", err)
 	}
 	// Only releases whose deploy script succeeded can go live or be rolled back to.
-	return d.run(ctx, w, "touch "+q(rel+"/.skiff-ok"), executor.Options{User: SiteUser})
+	return d.run(ctx, w, "touch "+q(rel+"/.tinykeel-ok"), executor.Options{User: SiteUser})
 }
 
 // discardRelease removes a release that didn't make it (best effort).
@@ -553,7 +553,7 @@ kept=0
 for r in $(ls -1 releases | sort -r); do
     path="releases/$r"
     [ "$path" = "$LIVE" ] && { kept=$((kept+1)); continue; }
-    if [ ! -f "$path/.skiff-ok" ] || [ "$kept" -ge %[2]d ]; then
+    if [ ! -f "$path/.tinykeel-ok" ] || [ "$kept" -ge %[2]d ]; then
         rm -rf -- "$path"; echo "Removed release $r"; continue
     fi
     kept=$((kept+1))
@@ -587,9 +587,9 @@ func (d *Deployer) Releases(ctx context.Context, site store.Site) ([]Release, er
 LIVE="$(readlink "$SITE/current" 2>/dev/null || true)"
 cd "$SITE/releases"
 for r in *; do
-    [ -f "$r/.skiff-ok" ] || continue
-    rev="$(head -n 1 "$r/.skiff-revision" 2>/dev/null | cut -c1-200)"
-    sha="$(head -c 40 "$r/.skiff-commit" 2>/dev/null || true)"
+    [ -f "$r/.tinykeel-ok" ] || continue
+    rev="$(head -n 1 "$r/.tinykeel-revision" 2>/dev/null | cut -c1-200)"
+    sha="$(head -c 40 "$r/.tinykeel-commit" 2>/dev/null || true)"
     if [ "releases/$r" = "$LIVE" ]; then c=1; else c=0; fi
     printf '%s\t%s\t%s\t%s\n' "$r" "$c" "$sha" "$rev"
 done`
@@ -627,11 +627,11 @@ func (d *Deployer) Rollback(ctx context.Context, w io.Writer, site store.Site, i
 	dir := SitePath(site.Domain)
 	step(w, "Switching to release %s", id)
 	sw := fmt.Sprintf(`cd %[1]s
-[ -f %[2]s/.skiff-ok ] || { echo "Release %[3]s isn't available any more." >&2; exit 1; }
+[ -f %[2]s/.tinykeel-ok ] || { echo "Release %[3]s isn't available any more." >&2; exit 1; }
 echo "Was: $(readlink current || echo none)"
 ln -sfn %[2]s current.next
 mv -Tf current.next current
-echo "Now: $(readlink current)  ($(head -n 1 current/.skiff-revision 2>/dev/null))"
+echo "Now: $(readlink current)  ($(head -n 1 current/.tinykeel-revision 2>/dev/null))"
 cd current
 if [ -f bootstrap/cache/config.php ]; then php artisan config:cache; fi`, shell.Quote(dir), shell.Quote("releases/"+id), id)
 	if err := d.run(ctx, w, withPHP(site.PHPVersion, sw), executor.Options{User: SiteUser}); err != nil {

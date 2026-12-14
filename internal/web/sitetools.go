@@ -13,8 +13,8 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 // ---- cron jobs ------------------------------------------------------------------
@@ -241,7 +241,7 @@ func diffEnv(before, after string) envChange {
 }
 
 // recordEnv keeps a version of the site's .env if it changed since the last
-// one Skiff saw (also when it was changed by Skiff itself or on the server).
+// one TinyKeel saw (also when it was changed by TinyKeel itself or on the server).
 func (s *Server) recordEnv(site store.Site, content, note string) {
 	if strings.TrimSpace(content) == "" {
 		return

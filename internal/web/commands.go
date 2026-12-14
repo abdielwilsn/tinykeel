@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"skiff/internal/laravel"
-	"skiff/internal/store"
+	"tinykeel/internal/laravel"
+	"tinykeel/internal/store"
 )
 
 // commandPreset is a one-click command on the Commands page.

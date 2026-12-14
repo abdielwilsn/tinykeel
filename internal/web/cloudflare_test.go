@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/laravel"
+	"tinykeel/internal/laravel"
 )
 
 // A deployed site without HTTPS whose domain is behind Cloudflare's proxy

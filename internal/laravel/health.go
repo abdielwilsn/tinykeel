@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/executor"
+	"tinykeel/internal/executor"
 )
 
 // Health is a snapshot of the server's resources and services, read from
@@ -25,7 +25,7 @@ type Health struct {
 	DiskAvail            int64
 	Uptime               time.Duration
 	Services             []Unit // nginx, PHP-FPM, MySQL, PostgreSQL, Redis
-	SiteUnits            []Unit // skiff-<domain>-* app servers, workers, timers
+	SiteUnits            []Unit // tinykeel-<domain>-* app servers, workers, timers
 }
 
 // Unit is a systemd unit and its state ("active", "failed", "inactive"…).
@@ -75,7 +75,7 @@ svc typesense-server.service
 svc fail2ban.service
 for f in /lib/systemd/system/php*-fpm.service; do [ -e "$f" ] && svc "$(basename "$f")"; done
 # Site processes; the scheduler's oneshot service is idle between timer runs.
-systemctl list-units --all --plain --no-legend 'skiff-*' 2>/dev/null | awk '$1 !~ /-schedule\.service$/ {print "unit=" $1 " " $3}'
+systemctl list-units --all --plain --no-legend 'tinykeel-*' 2>/dev/null | awk '$1 !~ /-schedule\.service$/ {print "unit=" $1 " " $3}'
 true`
 
 // Health reads the server's current state.

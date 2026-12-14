@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/github"
-	"skiff/internal/store"
+	"tinykeel/internal/github"
+	"tinykeel/internal/store"
 )
 
-// Push to deploy: Skiff adds a GitHub webhook to the site's repository that
+// Push to deploy: TinyKeel adds a GitHub webhook to the site's repository that
 // POSTs push events to /hooks/github/{site id}, signed with a per-site secret.
 // A push to the site's branch queues a deploy. Every deploy fetches the newest
 // commit, so pushes that arrive while one is queued are folded into it.
@@ -50,7 +50,7 @@ func (s *Server) enableAutoDeploy(w http.ResponseWriter, r *http.Request, _ stor
 	}
 	token := s.githubToken()
 	if token == "" {
-		fail("Connect GitHub in Settings first; Skiff adds the webhook through your GitHub account.")
+		fail("Connect GitHub in Settings first; TinyKeel adds the webhook through your GitHub account.")
 		return
 	}
 	base := s.publicHTTPSBase()
@@ -118,7 +118,7 @@ func (s *Server) removeWebhook(ctx context.Context, site store.Site) error {
 	return github.DeleteHook(ctx, token, site.Repo, site.HookID)
 }
 
-// pushEvent is the part of GitHub's push payload Skiff uses.
+// pushEvent is the part of GitHub's push payload TinyKeel uses.
 type pushEvent struct {
 	Ref     string `json:"ref"`
 	After   string `json:"after"`

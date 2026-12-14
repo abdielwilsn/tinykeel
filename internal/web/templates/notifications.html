@@ -25,7 +25,7 @@
         <div class="channel-head"><span class="channel-icon">{{template "i-mail"}}</span><div><h3>Email</h3><p class="muted small">Through any SMTP service: Postmark, Resend, Mailgun, SES, your mail provider.</p></div></div>
         <div class="form-grid">
           <label>Send to<input type="email" name="email_to" value="{{$c.EmailTo}}" placeholder="you@example.com" autocomplete="email"></label>
-          <label><span>From <span class="subtle">(optional)</span></span><input type="email" name="smtp_from" value="{{$c.SMTPFrom}}" placeholder="skiff@example.com" autocomplete="off"></label>
+          <label><span>From <span class="subtle">(optional)</span></span><input type="email" name="smtp_from" value="{{$c.SMTPFrom}}" placeholder="tinykeel@example.com" autocomplete="off"></label>
           <label>SMTP server<input name="smtp_host" value="{{$c.SMTPHost}}" placeholder="smtp.postmarkapp.com" spellcheck="false" autocomplete="off"></label>
           <label>Port<input type="number" name="smtp_port" value="{{if $c.SMTPPort}}{{$c.SMTPPort}}{{end}}" placeholder="587" min="1" max="65535"><span class="field-hint">587 (STARTTLS) or 465 (TLS).</span></label>
           <label>Username<input name="smtp_user" value="{{$c.SMTPUser}}" spellcheck="false" autocomplete="off"></label>
@@ -53,7 +53,7 @@
 
       <div class="channel">
         <div class="channel-head"><span class="channel-icon">{{template "i-webhook"}}</span><div><h3>Webhook</h3><p class="muted small">Any URL that takes a JSON POST: <code>event</code>, <code>level</code>, <code>title</code>, <code>body</code>, <code>detail</code>, <code>link</code>, <code>server</code>, <code>time</code>. Works with ntfy, Zapier, n8n…</p></div></div>
-        <label><span class="sr-only">Webhook URL</span><input type="password" name="webhook" value="{{$c.Webhook}}" placeholder="https://example.com/hooks/skiff" spellcheck="false" autocomplete="off"></label>
+        <label><span class="sr-only">Webhook URL</span><input type="password" name="webhook" value="{{$c.Webhook}}" placeholder="https://example.com/hooks/tinykeel" spellcheck="false" autocomplete="off"></label>
       </div>
       <p class="field-hint">Saved passwords, tokens and URLs show as dots; leave them as they are to keep them.</p>
     </div>

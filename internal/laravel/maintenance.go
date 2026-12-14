@@ -7,8 +7,8 @@ import (
 	"regexp"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 // Maintenance mode. Visitors get a "back soon" page with status 503 (so
@@ -23,13 +23,13 @@ import (
 //   - Other sites get it from Nginx: a marked block in the site's config.
 
 const (
-	maintBegin = "# skiff:maintenance begin (managed by Skiff)"
-	maintEnd   = "# skiff:maintenance end"
+	maintBegin = "# tinykeel:maintenance begin (managed by TinyKeel)"
+	maintEnd   = "# tinykeel:maintenance end"
 )
 
 var maintSecretRe = regexp.MustCompile(`^[a-z0-9]{16,64}$`)
 
-// ValidMaintenanceSecret accepts the bypass secrets Skiff generates.
+// ValidMaintenanceSecret accepts the bypass secrets TinyKeel generates.
 func ValidMaintenanceSecret(s string) bool { return maintSecretRe.MatchString(s) }
 
 // maintenancePage is what Nginx shows while a non-Laravel site is down. No
@@ -43,17 +43,17 @@ const maintenancePage = `<!doctype html><html lang="en"><head><meta charset="utf
 // isn't Laravel.
 func maintenanceBlock(secret string) string {
 	return fmt.Sprintf(`    %[1]s
-    set $skiff_down 1;
-    if ($cookie_skiff_bypass = "%[3]s") { set $skiff_down 0; }
-    if ($uri = "/%[3]s") { set $skiff_down 0; }
-    if ($request_uri ~ "^/\.well-known/acme-challenge/") { set $skiff_down 0; }
-    if ($skiff_down) { return 503; }
+    set $tinykeel_down 1;
+    if ($cookie_tinykeel_bypass = "%[3]s") { set $tinykeel_down 0; }
+    if ($uri = "/%[3]s") { set $tinykeel_down 0; }
+    if ($request_uri ~ "^/\.well-known/acme-challenge/") { set $tinykeel_down 0; }
+    if ($tinykeel_down) { return 503; }
     location = /%[3]s {
-        add_header Set-Cookie "skiff_bypass=%[3]s; Path=/; Max-Age=43200; HttpOnly; SameSite=Lax" always;
+        add_header Set-Cookie "tinykeel_bypass=%[3]s; Path=/; Max-Age=43200; HttpOnly; SameSite=Lax" always;
         return 302 /;
     }
-    error_page 503 @skiff_maintenance;
-    location @skiff_maintenance {
+    error_page 503 @tinykeel_maintenance;
+    location @tinykeel_maintenance {
         default_type text/html;
         add_header Retry-After 300 always;
         add_header Cache-Control "no-store" always;

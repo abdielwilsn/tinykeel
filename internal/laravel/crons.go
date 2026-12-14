@@ -10,13 +10,13 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
+	"tinykeel/internal/store"
 )
 
 // Cron jobs: commands run on a schedule, for any site. Each is a systemd
-// timer and a oneshot service, skiff-<domain>-cron-<name>.{timer,service},
+// timer and a oneshot service, tinykeel-<domain>-cron-<name>.{timer,service},
 // running as the site user in the live release (non-Laravel sites get their
 // .env, as their app does). A run is skipped while the previous one is
 // still going. Schedules use cron's syntax and are translated to systemd's.
@@ -137,7 +137,7 @@ func CronCalendar(schedule string) (string, error) {
 }
 
 func cronScript(domain, name string) string {
-	return "/usr/local/lib/skiff/" + domain + "-cron-" + name + ".sh"
+	return "/usr/local/lib/tinykeel/" + domain + "-cron-" + name + ".sh"
 }
 
 // ApplyCrons makes the site's timers match its cron jobs: writes each one's
@@ -164,26 +164,26 @@ func (d *Deployer) ApplyCrons(ctx context.Context, w io.Writer, site store.Site)
 	q := shell.Quote
 	var b strings.Builder
 	b.WriteString(locate(site.Domain))
-	fmt.Fprintf(&b, "P=%s\nD=%s\nmkdir -p /usr/local/lib/skiff\nshopt -s nullglob\nKEEP=\" \"\n", q(unitPrefix(site.Domain)+"-cron-"), q(site.Domain))
+	fmt.Fprintf(&b, "P=%s\nD=%s\nmkdir -p /usr/local/lib/tinykeel\nshopt -s nullglob\nKEEP=\" \"\n", q(unitPrefix(site.Domain)+"-cron-"), q(site.Domain))
 	for _, c := range site.Crons {
 		envExec := ""
 		if !site.IsLaravel() {
-			envExec = SkiffBin + " env-exec $SITE/shared/.env "
+			envExec = TinyKeelBin + " env-exec $SITE/shared/.env "
 		}
-		start := fmt.Sprintf("#!/bin/bash\n# Managed by Skiff: cron job %s of %s\nexport PATH=%s\nexec %s\n",
+		start := fmt.Sprintf("#!/bin/bash\n# Managed by TinyKeel: cron job %s of %s\nexport PATH=%s\nexec %s\n",
 			c.Name, site.Domain, runtimePath(site), strings.TrimSpace(c.Command))
 		fmt.Fprintf(&b, `
 N=%[1]s
 CAL=%[2]s
 KEEP="$KEEP$N "
 systemd-analyze calendar "$CAL" >/dev/null 2>&1 || { echo "systemd doesn't accept the schedule of $N ($CAL)." >&2; exit 1; }
-cat > %[3]s <<'SKIFF_START_EOF'
-%[4]sSKIFF_START_EOF
+cat > %[3]s <<'TINYKEEL_START_EOF'
+%[4]sTINYKEEL_START_EOF
 chmod 755 %[3]s
 cat > %[5]s/$P$N.service <<EOF
-# Managed by Skiff
+# Managed by TinyKeel
 [Unit]
-Description=Skiff cron job $N for $D
+Description=TinyKeel cron job $N for $D
 
 [Service]
 Type=oneshot
@@ -194,7 +194,7 @@ Environment=PATH=%[7]s
 ExecStart=%[8]s%[9]s
 EOF
 cat > %[5]s/$P$N.timer <<EOF
-# Managed by Skiff
+# Managed by TinyKeel
 [Unit]
 Description=Run cron job $N for $D ($CAL)
 
@@ -218,7 +218,7 @@ for t in %[1]s/$P*.timer; do
     case "$KEEP" in *" $N "*) continue ;; esac
     systemctl disable --now "$P$N.timer" >/dev/null 2>&1 || true
     systemctl stop "$P$N.service" 2>/dev/null || true
-    rm -f "$t" "%[1]s/$P$N.service" "/usr/local/lib/skiff/$D-cron-$N.sh"
+    rm -f "$t" "%[1]s/$P$N.service" "/usr/local/lib/tinykeel/$D-cron-$N.sh"
     systemctl reset-failed "$P$N.service" 2>/dev/null || true
     echo "Removed cron job $N"
 done

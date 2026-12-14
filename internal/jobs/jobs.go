@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 // Func does the work of a job, writing progress to log.

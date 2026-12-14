@@ -74,7 +74,7 @@
       </div>
       <div class="form-grid three">
         <label>Name<input name="name" required pattern="[a-z0-9][a-z0-9-]{0,29}" placeholder="horizon" spellcheck="false" autocomplete="off"><span class="field-hint">Lowercase, like <code>horizon</code>.</span></label>
-        <label class="span-2">Command<input name="command" required placeholder="{{if $s.IsLaravel}}php artisan horizon{{else if $s.IsPython}}celery -A app worker{{else if $s.IsRust}}bin/app queue:work --queue=emails{{else if $s.IsGo}}bin/app worker{{else}}node worker.js{{end}}" spellcheck="false" autocomplete="off"><span class="field-hint">Runs in the live release{{if $s.IsLaravel}} with PHP {{$s.PHPVersion}}{{end}}. <code>$SKIFF_PROCESS</code> is 1, 2, … for each copy.</span></label>
+        <label class="span-2">Command<input name="command" required placeholder="{{if $s.IsLaravel}}php artisan horizon{{else if $s.IsPython}}celery -A app worker{{else if $s.IsRust}}bin/app queue:work --queue=emails{{else if $s.IsGo}}bin/app worker{{else}}node worker.js{{end}}" spellcheck="false" autocomplete="off"><span class="field-hint">Runs in the live release{{if $s.IsLaravel}} with PHP {{$s.PHPVersion}}{{end}}. <code>$TINYKEEL_PROCESS</code> is 1, 2, … for each copy.</span></label>
         <label>Processes<input type="number" name="processes" min="1" max="{{$d.MaxDaemonProcesses}}" value="1" required></label>
       </div>
       <div class="form-actions"><span class="muted small">Output goes to <a href="/sites/{{$s.ID}}/logs">Logs</a>.</span><span class="spacer"></span><button class="btn primary" {{if $d.Busy}}disabled{{end}}>Add daemon</button></div>
@@ -94,7 +94,7 @@
       {{if $s.Reverb}}
       <p class="muted"><a href="https://laravel.com/docs/reverb" target="_blank" rel="noopener noreferrer">Laravel Reverb</a> runs as a background service on port {{$s.ReverbPort}}, restarted on every deploy. Browsers connect to <code>{{if $s.HTTPS}}wss{{else}}ws{{end}}://{{$s.Domain}}/app/…</code>, which Nginx passes to it, along with the <code>/apps/…</code> API your app sends events to. <code>REVERB_HOST</code>, <code>REVERB_PORT</code> and <code>REVERB_SCHEME</code> in <code>.env</code> point at {{$s.Domain}}.</p>
       {{else}}
-      <p class="muted">Run <a href="https://laravel.com/docs/reverb" target="_blank" rel="noopener noreferrer">Laravel Reverb</a> for real-time broadcasting on this site's own domain. Your app needs Reverb installed (<code>php artisan install:broadcasting --reverb</code>). Skiff fills in the <code>REVERB_</code> settings in <code>.env</code> and deploys again so the front end connects to it.</p>
+      <p class="muted">Run <a href="https://laravel.com/docs/reverb" target="_blank" rel="noopener noreferrer">Laravel Reverb</a> for real-time broadcasting on this site's own domain. Your app needs Reverb installed (<code>php artisan install:broadcasting --reverb</code>). TinyKeel fills in the <code>REVERB_</code> settings in <code>.env</code> and deploys again so the front end connects to it.</p>
       {{end}}
     </div>
     <div class="card-footer">
@@ -122,7 +122,7 @@
       <ul class="checklist">
         <li>{{template "i-check"}}<span>Octane is installed in the app: <code>composer require laravel/octane</code>, then <code>php artisan octane:install --server=frankenphp</code>, committed and deployed.</span></li>
         <li>{{template "i-alert"}}<span>Nothing keeps request data between requests: static properties, singletons holding the current user, arrays that keep growing. Test on staging first.</span></li>
-        <li>{{template "i-alert"}}<span>The app trusts Skiff's Nginx as a proxy (<code>trustProxies(at: '127.0.0.1')</code> in <code>bootstrap/app.php</code>), so it sees HTTPS and visitors' IP addresses.</span></li>
+        <li>{{template "i-alert"}}<span>The app trusts TinyKeel's Nginx as a proxy (<code>trustProxies(at: '127.0.0.1')</code> in <code>bootstrap/app.php</code>), so it sees HTTPS and visitors' IP addresses.</span></li>
         <li>{{template "i-check"}}<span>FrankenPHP runs its own build of PHP (the latest version, with the common extensions), not PHP {{$s.PHPVersion}}. Queue workers, the scheduler and commands keep using PHP {{$s.PHPVersion}}.</span></li>
       </ul>
       <label class="check">
@@ -147,13 +147,13 @@
       <h2>{{if $s.HasApp}}App process{{else}}Static output{{end}}</h2>
       {{if $s.HasApp}}
       {{if $s.IsRust}}
-      <p class="muted">Each deploy compiles the app and copies its binary to <code>bin/app</code>. Skiff runs this command in the live release as a background service (restarted if it crashes and after every deploy) with <code>PORT</code> and <code>SERVER_PORT</code> set to <code>{{$s.Port}}</code>, <code>HOST</code> and <code>SERVER_HOST</code> to <code>127.0.0.1</code>, plus your <code>.env</code>. Nginx forwards <code>{{$s.Domain}}</code> to it and serves <code>/build/</code> from <code>public/build</code>. If a new release doesn't start, the previous one is put back automatically.</p>
+      <p class="muted">Each deploy compiles the app and copies its binary to <code>bin/app</code>. TinyKeel runs this command in the live release as a background service (restarted if it crashes and after every deploy) with <code>PORT</code> and <code>SERVER_PORT</code> set to <code>{{$s.Port}}</code>, <code>HOST</code> and <code>SERVER_HOST</code> to <code>127.0.0.1</code>, plus your <code>.env</code>. Nginx forwards <code>{{$s.Domain}}</code> to it and serves <code>/build/</code> from <code>public/build</code>. If a new release doesn't start, the previous one is put back automatically.</p>
       {{else if $s.IsGo}}
-      <p class="muted">Each deploy compiles the app's main package to <code>bin/app</code>. Skiff runs this command in the live release as a background service (restarted if it crashes and after every deploy) with <code>PORT={{$s.Port}}</code>, <code>HOST=127.0.0.1</code> and <code>GIN_MODE=release</code>, plus your <code>.env</code>. Nginx forwards <code>{{$s.Domain}}</code> to it. If a new release doesn't start, the previous one is put back automatically.</p>
+      <p class="muted">Each deploy compiles the app's main package to <code>bin/app</code>. TinyKeel runs this command in the live release as a background service (restarted if it crashes and after every deploy) with <code>PORT={{$s.Port}}</code>, <code>HOST=127.0.0.1</code> and <code>GIN_MODE=release</code>, plus your <code>.env</code>. Nginx forwards <code>{{$s.Domain}}</code> to it. If a new release doesn't start, the previous one is put back automatically.</p>
       {{else if $s.IsPython}}
-      <p class="muted">Skiff runs this command in the live release as a background service (restarted if it crashes and after every deploy) with the release's <code>.venv</code> first on <code>PATH</code>, <code>PORT={{$s.Port}}</code> and <code>HOST=127.0.0.1</code>, plus your <code>.env</code>. <code>$WSGI_MODULE</code> is set to the folder with <code>wsgi.py</code>. Nginx forwards <code>{{$s.Domain}}</code> to it and serves <code>/static/</code> from <code>staticfiles/</code>. For Django, add <code>{{$s.Domain}}</code> to <code>ALLOWED_HOSTS</code>. If a new release doesn't start, the previous one is put back automatically.</p>
+      <p class="muted">TinyKeel runs this command in the live release as a background service (restarted if it crashes and after every deploy) with the release's <code>.venv</code> first on <code>PATH</code>, <code>PORT={{$s.Port}}</code> and <code>HOST=127.0.0.1</code>, plus your <code>.env</code>. <code>$WSGI_MODULE</code> is set to the folder with <code>wsgi.py</code>. Nginx forwards <code>{{$s.Domain}}</code> to it and serves <code>/static/</code> from <code>staticfiles/</code>. For Django, add <code>{{$s.Domain}}</code> to <code>ALLOWED_HOSTS</code>. If a new release doesn't start, the previous one is put back automatically.</p>
       {{else}}
-      <p class="muted">Skiff runs this command in the live release as a background service (restarted if it crashes and after every deploy) with <code>PORT={{$s.Port}}</code>, <code>HOST=127.0.0.1</code> and <code>NODE_ENV=production</code>, plus your <code>.env</code>. Nginx forwards <code>{{$s.Domain}}</code> to it. If a new release doesn't start, the previous one is put back automatically.</p>
+      <p class="muted">TinyKeel runs this command in the live release as a background service (restarted if it crashes and after every deploy) with <code>PORT={{$s.Port}}</code>, <code>HOST=127.0.0.1</code> and <code>NODE_ENV=production</code>, plus your <code>.env</code>. Nginx forwards <code>{{$s.Domain}}</code> to it. If a new release doesn't start, the previous one is put back automatically.</p>
       {{end}}
       <label>Start command
         <input name="start_command" value="{{$s.StartCommand}}" required spellcheck="false" autocomplete="off">
@@ -236,7 +236,7 @@
       </div>
       <div class="form-grid three">
         <label>Name<input name="name" required pattern="[a-z0-9][a-z0-9-]{0,29}" placeholder="horizon" spellcheck="false" autocomplete="off"><span class="field-hint">Lowercase, like <code>horizon</code>.</span></label>
-        <label class="span-2">Command<input name="command" required placeholder="{{if $s.IsLaravel}}php artisan horizon{{else if $s.IsPython}}celery -A app worker{{else if $s.IsRust}}bin/app queue:work --queue=emails{{else if $s.IsGo}}bin/app worker{{else}}node worker.js{{end}}" spellcheck="false" autocomplete="off"><span class="field-hint">Runs in the live release{{if $s.IsLaravel}} with PHP {{$s.PHPVersion}}{{end}}. <code>$SKIFF_PROCESS</code> is 1, 2, … for each copy.</span></label>
+        <label class="span-2">Command<input name="command" required placeholder="{{if $s.IsLaravel}}php artisan horizon{{else if $s.IsPython}}celery -A app worker{{else if $s.IsRust}}bin/app queue:work --queue=emails{{else if $s.IsGo}}bin/app worker{{else}}node worker.js{{end}}" spellcheck="false" autocomplete="off"><span class="field-hint">Runs in the live release{{if $s.IsLaravel}} with PHP {{$s.PHPVersion}}{{end}}. <code>$TINYKEEL_PROCESS</code> is 1, 2, … for each copy.</span></label>
         <label>Processes<input type="number" name="processes" min="1" max="{{$d.MaxDaemonProcesses}}" value="1" required></label>
       </div>
       <div class="form-actions"><span class="muted small">Output goes to <a href="/sites/{{$s.ID}}/logs">Logs</a>.</span><span class="spacer"></span><button class="btn primary" {{if $d.Busy}}disabled{{end}}>Add daemon</button></div>

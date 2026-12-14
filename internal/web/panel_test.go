@@ -8,15 +8,15 @@ import (
 	"path/filepath"
 	"testing"
 
-	"skiff/internal/executor"
-	"skiff/internal/jobs"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/jobs"
+	"tinykeel/internal/store"
 )
 
 func newTestServer(t *testing.T) *Server {
 	t.Helper()
 	dir := t.TempDir()
-	st, err := store.Open(filepath.Join(dir, "skiff.db"))
+	st, err := store.Open(filepath.Join(dir, "tinykeel.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

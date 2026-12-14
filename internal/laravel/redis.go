@@ -6,12 +6,12 @@ import (
 	"io"
 	"regexp"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 // Redis is installed on demand from Ubuntu's repositories, listens on
-// localhost only and requires a password, which Skiff generates and writes
+// localhost only and requires a password, which TinyKeel generates and writes
 // into the .env of each site that uses it. Sites share the server's Redis;
 // Laravel sites each get their own key prefix so their caches, sessions and
 // queues never mix (staging's included).
@@ -29,14 +29,14 @@ fi
 
 echo "==> Configuring Redis"
 CONF=/etc/redis/redis.conf
-SK=/etc/redis/skiff.conf
+SK=/etc/redis/tinykeel.conf
 umask 027
 cat > "$SK" <<EOF
-# Managed by Skiff: localhost only, password required.
+# Managed by TinyKeel: localhost only, password required.
 bind 127.0.0.1 -::1
 protected-mode yes
 port 6379
-requirepass $SKIFF_REDIS_PASSWORD
+requirepass $TINYKEEL_REDIS_PASSWORD
 EOF
 chown redis:redis "$SK"
 chmod 640 "$SK"
@@ -44,7 +44,7 @@ grep -qxF "include $SK" "$CONF" || printf '\ninclude %s\n' "$SK" >> "$CONF"
 echo "Wrote $SK (bind 127.0.0.1, password required)"
 systemctl enable redis-server >/dev/null 2>&1 || true
 systemctl restart redis-server
-export REDISCLI_AUTH="$SKIFF_REDIS_PASSWORD"
+export REDISCLI_AUTH="$TINYKEEL_REDIS_PASSWORD"
 for i in $(seq 1 30); do
     [ "$(redis-cli ping 2>/dev/null)" = PONG ] && break
     sleep 1
@@ -60,7 +60,7 @@ func (d *Deployer) InstallRedis(ctx context.Context, w io.Writer, password strin
 	if !redisPasswordRe.MatchString(password) {
 		return fmt.Errorf("invalid Redis password")
 	}
-	return d.run(ctx, w, installRedisTemplate, executor.Options{Env: []string{"SKIFF_REDIS_PASSWORD=" + password}})
+	return d.run(ctx, w, installRedisTemplate, executor.Options{Env: []string{"TINYKEEL_REDIS_PASSWORD=" + password}})
 }
 
 // RedisPrefix is the key prefix a Laravel site uses, e.g. "app_example_com_".
@@ -79,7 +79,7 @@ func (d *Deployer) WriteRedisEnv(ctx context.Context, w io.Writer, site store.Si
 		keys = fmt.Sprintf(`set_env REDIS_CLIENT phpredis
 set_env REDIS_HOST 127.0.0.1
 set_env REDIS_PORT 6379
-set_env REDIS_PASSWORD "$SKIFF_REDIS_PASSWORD"
+set_env REDIS_PASSWORD "$TINYKEEL_REDIS_PASSWORD"
 set_env REDIS_PREFIX %[1]s
 echo "REDIS_HOST=127.0.0.1, REDIS_PORT=6379, REDIS_PREFIX=%[1]s"
 `, RedisPrefix(site.Domain))
@@ -94,12 +94,12 @@ echo "CACHE_STORE=redis, SESSION_DRIVER=redis, QUEUE_CONNECTION=redis"
 	} else {
 		// "default" is Redis's built-in user; an empty user name in the URL
 		// makes some clients (redis-cli among them) log in as a user named "".
-		keys = `set_env REDIS_URL "redis://default:$SKIFF_REDIS_PASSWORD@127.0.0.1:6379/0"
+		keys = `set_env REDIS_URL "redis://default:$TINYKEEL_REDIS_PASSWORD@127.0.0.1:6379/0"
 echo "REDIS_URL=redis://default:…@127.0.0.1:6379/0"
 `
 	}
 	script := locate(site.Domain) + setEnvFn + keys + configCache
-	opt := executor.Options{User: SiteUser, Env: []string{"SKIFF_REDIS_PASSWORD=" + password}}
+	opt := executor.Options{User: SiteUser, Env: []string{"TINYKEEL_REDIS_PASSWORD=" + password}}
 	if err := d.run(ctx, w, withPHP(site.PHPVersion, script), opt); err != nil {
 		return fmt.Errorf("update .env: %w", err)
 	}

@@ -1,4 +1,4 @@
-// Package store persists Skiff's state in a single SQLite file.
+// Package store persists TinyKeel's state in a single SQLite file.
 package store
 
 import (
@@ -307,7 +307,7 @@ func (s *Store) UseRecoveryCode(userID int64, hash string) (bool, error) {
 }
 
 // DisableAllTOTP turns two-factor login off for every account (the
-// "skiff disable-2fa" escape hatch) and returns how many had it on.
+// "tinykeel disable-2fa" escape hatch) and returns how many had it on.
 func (s *Store) DisableAllTOTP() (int64, error) {
 	res, err := s.db.Exec(`UPDATE users SET totp_secret = '', recovery_codes = '' WHERE totp_secret <> ''`)
 	if err != nil {
@@ -1033,7 +1033,7 @@ func (s *Store) SetSiteNode(id int64, major string) error {
 }
 
 // UpgradeDeployScripts replaces deploy scripts that are still exactly one of
-// Skiff's previous defaults with the current default. Edited scripts are kept.
+// TinyKeel's previous defaults with the current default. Edited scripts are kept.
 func (s *Store) UpgradeDeployScripts(previous []string, current string) (int64, error) {
 	var total int64
 	for _, old := range previous {
@@ -1301,7 +1301,7 @@ func (s *Store) SetJobStatus(id int64, status string) error {
 	return err
 }
 
-// FailInterrupted marks work that was in flight when Skiff last stopped as failed.
+// FailInterrupted marks work that was in flight when TinyKeel last stopped as failed.
 func (s *Store) FailInterrupted() error {
 	if _, err := s.db.Exec(`UPDATE jobs SET status = ?, finished_at = ? WHERE status IN (?, ?)`,
 		JobFailed, now(), JobQueued, JobRunning); err != nil {
@@ -1441,8 +1441,8 @@ func (s *Store) DeleteBackup(id int64) error {
 	return err
 }
 
-// FailInterruptedBackups marks backups that were running when Skiff stopped.
+// FailInterruptedBackups marks backups that were running when TinyKeel stopped.
 func (s *Store) FailInterruptedBackups() error {
-	_, err := s.db.Exec(`UPDATE backups SET status = ?, error = 'Interrupted (Skiff restarted)' WHERE status = ?`, BackupFailed, BackupRunning)
+	_, err := s.db.Exec(`UPDATE backups SET status = ?, error = 'Interrupted (TinyKeel restarted)' WHERE status = ?`, BackupFailed, BackupRunning)
 	return err
 }

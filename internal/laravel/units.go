@@ -8,28 +8,28 @@ import (
 	"strconv"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 // Long-running processes are systemd units, so they start on boot, restart
 // when they crash, and log to the journal:
 //
-//	skiff-<domain>-worker@N.service   Laravel queue workers (N = 1..count)
-//	skiff-<domain>-schedule.timer     Laravel scheduler, every minute
-//	skiff-<domain>-app.service        Node.js, Python, Rust or Go app server
+//	tinykeel-<domain>-worker@N.service   Laravel queue workers (N = 1..count)
+//	tinykeel-<domain>-schedule.timer     Laravel scheduler, every minute
+//	tinykeel-<domain>-app.service        Node.js, Python, Rust or Go app server
 //
 // All run as the site user from the live release ("current").
 
 const unitDir = "/etc/systemd/system"
 
-// SkiffBin is where the installer puts the skiff binary.
-const SkiffBin = "/usr/local/bin/skiff"
+// TinyKeelBin is where the installer puts the tinykeel binary.
+const TinyKeelBin = "/usr/local/bin/tinykeel"
 
-func unitPrefix(domain string) string { return "skiff-" + domain }
+func unitPrefix(domain string) string { return "tinykeel-" + domain }
 func appUnit(domain string) string    { return unitPrefix(domain) + "-app.service" }
 func appStartScript(domain string) string {
-	return "/usr/local/lib/skiff/" + domain + "-start.sh"
+	return "/usr/local/lib/tinykeel/" + domain + "-start.sh"
 }
 
 // runtimePath is PATH with the site's PHP and Node.js first.
@@ -83,9 +83,9 @@ COUNT=%[4]d
 
 if [ "$COUNT" -gt 0 ]; then
     cat > %[3]s/$P-worker@.service <<EOF
-# Managed by Skiff
+# Managed by TinyKeel
 [Unit]
-Description=Skiff queue worker %%i for $D
+Description=TinyKeel queue worker %%i for $D
 After=network.target
 
 [Service]
@@ -107,9 +107,9 @@ fi
 
 if [ %[8]t = true ]; then
     cat > %[3]s/$P-schedule.service <<EOF
-# Managed by Skiff
+# Managed by TinyKeel
 [Unit]
-Description=Skiff scheduler for $D
+Description=TinyKeel scheduler for $D
 
 [Service]
 Type=oneshot
@@ -120,7 +120,7 @@ Environment=PATH=%[6]s
 ExecStart=%[9]s schedule:run
 EOF
     cat > %[3]s/$P-schedule.timer <<EOF
-# Managed by Skiff
+# Managed by TinyKeel
 [Unit]
 Description=Run the Laravel scheduler for $D every minute
 
@@ -189,18 +189,18 @@ func (d *Deployer) StartApp(ctx context.Context, w io.Writer, site store.Site) e
 		runtime = `export GIN_MODE="${GIN_MODE:-release}"` + "\n"
 	}
 	start := fmt.Sprintf(`#!/bin/bash
-# Managed by Skiff: starts %[1]s
+# Managed by TinyKeel: starts %[1]s
 export PATH=%[2]s
 %[5]sexport PORT=%[3]d HOST=127.0.0.1 HOSTNAME=127.0.0.1
 %[6]sexec %[4]s
 `, site.Domain, runtimePath(site), site.Port, strings.TrimSpace(site.StartCommand), runtime, tail)
-	script := locate(site.Domain) + fmt.Sprintf(`mkdir -p /usr/local/lib/skiff
+	script := locate(site.Domain) + fmt.Sprintf(`mkdir -p /usr/local/lib/tinykeel
 cat > %[1]s
 chmod 755 %[1]s
 cat > %[2]s/%[3]s <<EOF
-# Managed by Skiff
+# Managed by TinyKeel
 [Unit]
-Description=Skiff app %[4]s
+Description=TinyKeel app %[4]s
 After=network.target
 
 [Service]
@@ -208,7 +208,7 @@ Type=simple
 User=%[5]s
 Group=%[5]s
 WorkingDirectory=$APP
-# The .env is loaded by "skiff env-exec" running as the site user, not by
+# The .env is loaded by "tinykeel env-exec" running as the site user, not by
 # systemd as root: root would follow a symlink the site planted.
 ExecStart=%[7]s env-exec $SITE/shared/.env %[1]s
 Restart=always
@@ -228,7 +228,7 @@ for i in $(seq 1 60); do
 done
 echo "The app didn't answer on port %[6]d within 60 seconds. Last log lines:" >&2
 journalctl -u %[3]s -n 25 --no-pager -o cat >&2 || true
-exit 1`, appStartScript(site.Domain), unitDir, appUnit(site.Domain), site.Domain, SiteUser, site.Port, SkiffBin)
+exit 1`, appStartScript(site.Domain), unitDir, appUnit(site.Domain), site.Domain, SiteUser, site.Port, TinyKeelBin)
 	return d.run(ctx, w, script, executor.Options{Stdin: strings.NewReader(start)})
 }
 
@@ -241,7 +241,7 @@ for u in %[2]s/$P-*.service %[2]s/$P-*.timer %[2]s/multi-user.target.wants/$P-* 
     systemctl disable --now "$(basename "$u")" >/dev/null 2>&1 || true
 done
 systemctl stop "$P-*" 2>/dev/null || true
-rm -f %[2]s/$P-*.service %[2]s/$P-*.timer %[3]s /usr/local/lib/skiff/%[4]s-daemon-*.sh /usr/local/lib/skiff/%[4]s-cron-*.sh
+rm -f %[2]s/$P-*.service %[2]s/$P-*.timer %[3]s /usr/local/lib/tinykeel/%[4]s-daemon-*.sh /usr/local/lib/tinykeel/%[4]s-cron-*.sh
 systemctl daemon-reload
 # Forget units that ended "failed" while stopping, so they don't linger in
 # systemctl's list (and the server page) after their files are gone.

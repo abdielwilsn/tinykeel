@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/executor"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/store"
 )
 
 // failAt runs scripts until one contains marker, which fails.
@@ -51,10 +51,10 @@ func TestDeployBuildsReleaseThenSwitches(t *testing.T) {
 		`ln -s "$SH/.env" .env`,       // shared .env linked in
 		`ln -s "$SH/storage" storage`, // shared storage linked in
 		"BUILD-STEP",                  // deploy script runs in the release
-		".skiff-ok",                   // marked good only after it succeeded
+		".tinykeel-ok",                // marked good only after it succeeded
 		"mv -Tf current.next current", // atomic switch
-		"root /home/skiff/app.example.com/current/public", // nginx follows current
-		"Kept $kept release(s)",                           // cleanup
+		"root /home/tinykeel/app.example.com/current/public", // nginx follows current
+		"Kept $kept release(s)",                              // cleanup
 	}
 	last := -1
 	for _, want := range order {
@@ -67,7 +67,7 @@ func TestDeployBuildsReleaseThenSwitches(t *testing.T) {
 		}
 		last = i
 	}
-	if !strings.Contains(NginxConfig(testSite), "root /home/skiff/app.example.com/current/public;") {
+	if !strings.Contains(NginxConfig(testSite), "root /home/tinykeel/app.example.com/current/public;") {
 		t.Error("new sites must serve current/public")
 	}
 }
@@ -86,7 +86,7 @@ func TestFailedDeployNeverGoesLive(t *testing.T) {
 		if f.ran("mv -Tf current.next current") || f.ran("service nginx reload") {
 			t.Fatalf("%s: a failed deploy switched the live site", failing)
 		}
-		if !f.ran("rm -rf -- '/home/skiff/app.example.com/releases/") {
+		if !f.ran("rm -rf -- '/home/tinykeel/app.example.com/releases/") {
 			t.Fatalf("%s: the unfinished release was not discarded", failing)
 		}
 	}
@@ -108,7 +108,7 @@ func TestReleasesParsingAndRollback(t *testing.T) {
 	if err := (&Deployer{Exec: f}).Rollback(context.Background(), &bytes.Buffer{}, testSite, "20261121093012"); err != nil {
 		t.Fatal(err)
 	}
-	if !f.ran("'releases/20261121093012'/.skiff-ok") || !f.ran("mv -Tf current.next current") || !f.ran("php8.4-fpm reload") {
+	if !f.ran("'releases/20261121093012'/.tinykeel-ok") || !f.ran("mv -Tf current.next current") || !f.ran("php8.4-fpm reload") {
 		t.Fatalf("rollback scripts: %v", f.scripts)
 	}
 	if err := (&Deployer{Exec: f}).Rollback(context.Background(), &bytes.Buffer{}, testSite, "../../etc"); err == nil {
@@ -164,7 +164,7 @@ func TestDeployCommit(t *testing.T) {
 	if err := (&Deployer{Exec: f}).DeployWith(context.Background(), &bytes.Buffer{}, testSite, "", DeployOptions{Commit: sha}); err != nil {
 		t.Fatal(err)
 	}
-	if !f.ran("REF='"+sha+"'") || !f.ran(`rev-parse HEAD > "$EXPORT/.skiff-commit"`) {
+	if !f.ran("REF='"+sha+"'") || !f.ran(`rev-parse HEAD > "$EXPORT/.tinykeel-commit"`) {
 		t.Errorf("scripts: %v", f.scripts)
 	}
 	if err := (&Deployer{Exec: f}).DeployWith(context.Background(), &bytes.Buffer{}, testSite, "", DeployOptions{Commit: "main; rm -rf /"}); err == nil {
@@ -197,10 +197,10 @@ func TestTokenNeverReachesTheSiteUser(t *testing.T) {
 			// Files must stay readable by Nginx and PHP-FPM: the site user
 			// unpacks with umask 022, not the cache's 077.
 			umask := strings.LastIndex(s[:max(first, 0)], "umask ")
-			if unset < 0 || first < unset || !strings.Contains(s, "runuser -u skiff -- env -i") || umask < 0 || !strings.HasPrefix(s[umask:], "umask 022") {
+			if unset < 0 || first < unset || !strings.Contains(s, "runuser -u tinykeel -- env -i") || umask < 0 || !strings.HasPrefix(s[umask:], "umask 022") {
 				t.Errorf("fetch script:\n%s", s)
 			}
-			if !strings.Contains(s, "CACHE='/var/lib/skiff/repos/app.example.com'") || strings.Contains(s, `$SITE/repo`) {
+			if !strings.Contains(s, "CACHE='/var/lib/tinykeel/repos/app.example.com'") || strings.Contains(s, `$SITE/repo`) {
 				t.Error("the git cache must live in the root-only repos dir")
 			}
 		}
@@ -234,14 +234,14 @@ func TestSiteFilesHandledAsSiteUser(t *testing.T) {
 	}
 	backup, restore, scan, logs := rec.scripts[0], rec.scripts[1], rec.scripts[2], rec.scripts[3]
 	for name, s := range map[string]string{"backup": backup, "restore": restore, "logs": logs} {
-		if !strings.Contains(s, "runuser -u skiff --") {
+		if !strings.Contains(s, "runuser -u tinykeel --") {
 			t.Errorf("%s doesn't switch to the site user:\n%s", name, s)
 		}
 	}
 	if strings.Contains(backup, `sqlite3 "$DB"`) || !strings.Contains(backup, `sqlite3 "$1"`) {
 		t.Error("sqlite3 must read the database as the site user")
 	}
-	if strings.Contains(restore, "chown") || strings.Index(restore, "runuser -u skiff") > strings.Index(restore, `mv -f "$TMP" "$DB"`) {
+	if strings.Contains(restore, "chown") || strings.Index(restore, "runuser -u tinykeel") > strings.Index(restore, `mv -f "$TMP" "$DB"`) {
 		t.Errorf("restore must write as the site user:\n%s", restore)
 	}
 	if rec.users[2] != SiteUser || !strings.Contains(scan, "-s ") {

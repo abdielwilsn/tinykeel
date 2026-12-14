@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>{{.Title}} · Skiff</title>
+<title>{{.Title}} · TinyKeel</title>
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/app.css?v={{.Version}}">
 <script src="/static/app.js?v={{.Version}}" defer></script>
@@ -14,7 +14,7 @@
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="Navigation">
     <div class="sb-top">
-      <a class="brand" href="/" aria-label="Skiff home">{{template "logo"}}<span>Skiff</span></a>
+      <a class="brand" href="/" aria-label="TinyKeel home">{{template "logo"}}<span>TinyKeel</span></a>
       <button type="button" class="sb-icon-btn sb-close" data-sidebar-toggle aria-label="Close menu">{{template "i-x"}}</button>
     </div>
     <div class="sb-server" title="This server">
@@ -72,8 +72,8 @@
     </nav>
     <div class="sb-label">Resources</div>
     <nav class="sb-nav sb-nav-quiet" aria-label="Resources">
-      <a class="sb-link" href="https://skiff-website-blush.vercel.app/docs" target="_blank" rel="noopener noreferrer">{{template "i-book"}}<span>Documentation</span>{{template "i-external"}}</a>
-      <a class="sb-link" href="https://github.com/abdielwilsn/skiff/releases" target="_blank" rel="noopener noreferrer">{{template "i-tag"}}<span>Releases</span>{{template "i-external"}}</a>
+      <a class="sb-link" href="https://tinykeel.com/docs" target="_blank" rel="noopener noreferrer">{{template "i-book"}}<span>Documentation</span>{{template "i-external"}}</a>
+      <a class="sb-link" href="https://github.com/abdielwilsn/tinykeel/releases" target="_blank" rel="noopener noreferrer">{{template "i-tag"}}<span>Releases</span>{{template "i-external"}}</a>
     </nav>
     {{end}}
 
@@ -81,7 +81,7 @@
       <details class="menu menu-up">
         <summary class="sb-user" aria-label="Account menu">
           <span class="avatar">{{initial .User}}</span>
-          <span class="sb-user-name"><strong class="truncate">{{.User}}</strong><span>Skiff {{.Version}}</span></span>
+          <span class="sb-user-name"><strong class="truncate">{{.User}}</strong><span>TinyKeel {{.Version}}</span></span>
           {{template "i-chevrons"}}
         </summary>
         <div class="menu-panel">
@@ -92,7 +92,7 @@
             <button type="button" role="radio" data-theme-set="dark" aria-checked="{{if eq .ThemeChoice "dark"}}true{{else}}false{{end}}" title="Dark">{{template "i-moon"}}<span>Dark</span></button>
           </div>
           <a class="menu-item" href="/settings">{{template "i-settings"}} Settings</a>
-          <a class="menu-item" href="https://github.com/abdielwilsn/skiff" target="_blank" rel="noopener noreferrer">{{template "i-github"}} Source code</a>
+          <a class="menu-item" href="https://github.com/abdielwilsn/tinykeel" target="_blank" rel="noopener noreferrer">{{template "i-github"}} Source code</a>
           <form method="post" action="/logout">
             <input type="hidden" name="csrf" value="{{.CSRF}}">
             <button class="menu-item">{{template "i-logout"}} Log out</button>

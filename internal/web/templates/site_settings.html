@@ -28,14 +28,14 @@
       {{else if not $d.HookBase}}
         <p class="muted">Deploy automatically every time you push. GitHub needs to reach this panel over HTTPS, so set up <a href="/settings#panel">Panel address &amp; HTTPS</a> first.</p>
       {{else}}
-        <p class="muted">Deploy automatically every time you push to <code>{{$s.Branch}}</code>. Skiff adds a webhook to <code>{{$s.Repo}}</code>; your GitHub account needs admin access to it.</p>
+        <p class="muted">Deploy automatically every time you push to <code>{{$s.Branch}}</code>. TinyKeel adds a webhook to <code>{{$s.Repo}}</code>; your GitHub account needs admin access to it.</p>
       {{end}}
       </div>
     </div>
     <div class="card-footer">
       <span><strong>Deploy</strong> always pulls the newest commit of <code>{{$s.Branch}}</code>.</span>
       {{if $s.AutoDeploy}}
-      <form method="post" action="/sites/{{$s.ID}}/autodeploy/disable" class="actions" data-confirm="Turn off auto-deploy for {{$s.Domain}}? Skiff removes the webhook from GitHub.">
+      <form method="post" action="/sites/{{$s.ID}}/autodeploy/disable" class="actions" data-confirm="Turn off auto-deploy for {{$s.Domain}}? TinyKeel removes the webhook from GitHub.">
         <input type="hidden" name="csrf" value="{{$csrf}}"><button class="btn">Turn off</button>
       </form>
       {{else if and $d.GitHubConnected $d.HookBase}}
@@ -53,12 +53,12 @@
     <div class="card-body stack">
       <div>
         <h2>Deploy script</h2>
-        <p class="muted">Runs after Skiff checks out the latest commit of <code>{{$s.Branch}}</code>, with this site's PHP and Node first on <code>PATH</code>. Nginx and PHP-FPM are reloaded afterwards.</p>
+        <p class="muted">Runs after TinyKeel checks out the latest commit of <code>{{$s.Branch}}</code>, with this site's PHP and Node first on <code>PATH</code>. Nginx and PHP-FPM are reloaded afterwards.</p>
       </div>
       <textarea name="script" class="code" rows="16" spellcheck="false" aria-label="Deploy script">{{$s.DeployScript}}</textarea>
     </div>
     <div class="card-footer">
-      <button class="btn ghost" name="reset" value="1" data-confirm="Replace this script with Skiff's default?">Reset to default</button>
+      <button class="btn ghost" name="reset" value="1" data-confirm="Replace this script with TinyKeel's default?">Reset to default</button>
       <div class="actions"><button class="btn primary">Save</button></div>
     </div>
   </form>
@@ -99,7 +99,7 @@
       </label>
     </div>
     <div class="card-footer">
-      <span>The password is stored as a hash; Skiff can't show it again.</span>
+      <span>The password is stored as a hash; TinyKeel can't show it again.</span>
       <div class="actions">
         {{if $s.Protect}}<button class="btn ghost" name="on" value="0" formnovalidate data-confirm="Make {{$s.Domain}} public again?">Turn off</button>{{end}}
         <button class="btn primary" name="on" value="1" {{if $d.Busy}}disabled{{end}}>{{if $s.Protect}}Save{{else}}Turn on{{end}}</button>

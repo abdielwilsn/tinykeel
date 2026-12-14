@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
 )
 
 // Database backups. A backup is a gzipped dump of one database:
@@ -24,9 +24,9 @@ import (
 // built-in AWS signing, so no SDK or extra tool is needed.
 
 // BackupRoot holds every local backup.
-const BackupRoot = "/var/backups/skiff"
+const BackupRoot = "/var/backups/tinykeel"
 
-// SQLite databases Skiff knows where to find, relative to a site's shared/.
+// SQLite databases TinyKeel knows where to find, relative to a site's shared/.
 var sqliteFiles = []string{"database/database.sqlite", "db.sqlite3"}
 
 var (
@@ -38,7 +38,7 @@ var (
 	objectKeyRe  = regexp.MustCompile(`^[A-Za-z0-9._/-]{1,500}$`)
 )
 
-// ValidBackupFile reports whether path is a backup file Skiff created.
+// ValidBackupFile reports whether path is a backup file TinyKeel created.
 func ValidBackupFile(path string) bool {
 	return backupFileRe.MatchString(path) && !strings.Contains(path, "..")
 }
@@ -58,7 +58,7 @@ type S3 struct {
 	Endpoint  string // e.g. https://s3.us-east-1.amazonaws.com or https://<account>.r2.cloudflarestorage.com
 	Region    string // e.g. us-east-1; "auto" for R2
 	Bucket    string
-	Prefix    string // folder inside the bucket, e.g. "skiff"
+	Prefix    string // folder inside the bucket, e.g. "tinykeel"
 	AccessKey string
 	SecretKey string
 }
@@ -155,7 +155,7 @@ mysqldump --user=root --single-transaction --quick --routines --triggers --event
 // BackupSQLite copies a SQLite database consistently to file and returns its
 // size. The database is read by the site user, which owns it: reading it as
 // root would follow a symlink the site planted to any root-only file (such as
-// Skiff's own database). Root only writes the gzipped stream into the backup.
+// TinyKeel's own database). Root only writes the gzipped stream into the backup.
 func (d *Deployer) BackupSQLite(ctx context.Context, w io.Writer, dbPath, file string) (int64, error) {
 	if !strings.HasPrefix(dbPath, SitesRoot+"/") || strings.Contains(dbPath, "..") || !ValidBackupFile(file) {
 		return 0, fmt.Errorf("invalid backup target")
@@ -258,10 +258,10 @@ func (d *Deployer) TestStorage(ctx context.Context, w io.Writer, c S3, host stri
 	if err := c.Validate(); err != nil {
 		return err
 	}
-	key := c.ObjectKey(host, "x/skiff-connection-test.txt")
+	key := c.ObjectKey(host, "x/tinykeel-connection-test.txt")
 	empty := "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 	script := fmt.Sprintf(`URL=%[1]s
-BODY="Skiff connection test $(date -u +%%FT%%TZ)"
+BODY="TinyKeel connection test $(date -u +%%FT%%TZ)"
 SHA=$(printf '%%s' "$BODY" | sha256sum | awk '{print $1}')
 CFG="$(cat)"
 echo "Writing $URL"

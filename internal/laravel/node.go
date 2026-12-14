@@ -6,12 +6,12 @@ import (
 	"io"
 	"strings"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
 )
 
 // Node.js is installed per major version from the official nodejs.org builds
-// (checksum-verified) into /opt/skiff/node/<major>, the first time a site with
+// (checksum-verified) into /opt/tinykeel/node/<major>, the first time a site with
 // a package.json deploys. No apt repositories or install scripts are involved,
 // and servers whose apps don't need Node never get it.
 
@@ -33,7 +33,7 @@ func ValidNode(v string) bool {
 	return false
 }
 
-func nodeDir(major string) string { return "/opt/skiff/node/" + major }
+func nodeDir(major string) string { return "/opt/tinykeel/node/" + major }
 
 // withNode puts the site's Node.js (node, npm, npx) first on PATH. If that
 // version isn't installed (no package.json), the PATH entry is simply unused.
@@ -78,7 +78,7 @@ curl -fsSL "$BASE/$FILE" -o "$TMP/$FILE"
 mkdir -p "$DIR.tmp"
 # --no-same-owner + chown: the archive's file owner (uid 1001) may be a real
 # user here, e.g. the site user. Node must be root-owned so a site can't
-# replace binaries that Skiff later runs as root.
+# replace binaries that TinyKeel later runs as root.
 tar -xJf "$TMP/$FILE" -C "$DIR.tmp" --strip-components=1 --no-same-owner
 chown -R root:root "$DIR.tmp"
 chmod -R go-w "$DIR.tmp"

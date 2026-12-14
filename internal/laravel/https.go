@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"skiff/internal/executor"
-	"skiff/internal/shell"
-	"skiff/internal/store"
+	"tinykeel/internal/executor"
+	"tinykeel/internal/shell"
+	"tinykeel/internal/store"
 )
 
 // HTTPS uses Let's Encrypt through certbot's Nginx plugin. certbot edits the
@@ -87,8 +87,8 @@ const pkgsInstalledFn = `pkgs_installed() {
 // busy mirror or PPA returning 503) instead of failing the whole install.
 // apt_install also retries the whole install a few times: packages that
 // already downloaded are cached, so each pass only fetches what's missing.
-const aptRetries = `if [ -d /etc/apt/apt.conf.d ] && [ ! -f /etc/apt/apt.conf.d/80-skiff-retries ]; then
-    echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-skiff-retries
+const aptRetries = `if [ -d /etc/apt/apt.conf.d ] && [ ! -f /etc/apt/apt.conf.d/80-tinykeel-retries ]; then
+    echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-tinykeel-retries
 fi
 # apt_update refreshes package lists. It accepts a repository changing its
 # Label, as ppa:ondrej/php did when it was marked deprecated: apt otherwise
@@ -256,7 +256,7 @@ Let's Encrypt could not verify the domain. Common causes:
 }
 
 // DisableHTTPS removes the certificate and resets the site's Nginx config to
-// Skiff's plain-HTTP template.
+// TinyKeel's plain-HTTP template.
 func (d *Deployer) DisableHTTPS(ctx context.Context, w io.Writer, site store.Site) error {
 	q := shell.Quote
 	step(w, "Restoring the plain HTTP Nginx config")

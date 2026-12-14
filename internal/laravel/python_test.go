@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"skiff/internal/store"
+	"tinykeel/internal/store"
 )
 
 var djangoSite = store.Site{ID: 3, Domain: "dj.example.com", Repo: "o/dj", Branch: "main", PHPVersion: "8.4",
@@ -38,7 +38,7 @@ func TestPythonPresets(t *testing.T) {
 
 func TestPythonNginxConfig(t *testing.T) {
 	c := NginxConfig(djangoSite)
-	for _, want := range []string{"proxy_pass http://127.0.0.1:4103;", "alias /home/skiff/dj.example.com/current/staticfiles/;", "try_files $uri @app;", "location @app"} {
+	for _, want := range []string{"proxy_pass http://127.0.0.1:4103;", "alias /home/tinykeel/dj.example.com/current/staticfiles/;", "try_files $uri @app;", "location @app"} {
 		if !strings.Contains(c, want) {
 			t.Errorf("python nginx config missing %q:\n%s", want, c)
 		}
@@ -56,18 +56,18 @@ func TestDeployPythonApp(t *testing.T) {
 		`VERSION="3.13"`, "uv python install", "astral-sh/uv/releases/latest/download", "sha256sum", // runtime
 		`ln -s "$SH/db.sqlite3" db.sqlite3`, // Django's SQLite lives in shared/
 		"UV_PYTHON=3.13", "UV_PYTHON_DOWNLOADS=never", "uv venv --quiet .venv", "python manage.py migrate --noinput",
-		"skiff-dj.example.com-app.service", "http://127.0.0.1:4103/",
+		"tinykeel-dj.example.com-app.service", "http://127.0.0.1:4103/",
 	} {
 		if !strings.Contains(all, want) {
 			t.Errorf("python deploy scripts missing %q", want)
 		}
 	}
 	for _, want := range []string{
-		"export PATH=/home/skiff/dj.example.com/current/.venv/bin:/opt/skiff/uv:",
-		"export VIRTUAL_ENV=/home/skiff/dj.example.com/current/.venv PYTHONUNBUFFERED=1",
+		"export PATH=/home/tinykeel/dj.example.com/current/.venv/bin:/opt/tinykeel/uv:",
+		"export VIRTUAL_ENV=/home/tinykeel/dj.example.com/current/.venv PYTHONUNBUFFERED=1",
 		`WSGI_MODULE="$(dirname "$f").wsgi"`,
 		`exec gunicorn "$WSGI_MODULE" --bind "$HOST:$PORT"`,
-		"alias /home/skiff/dj.example.com/current/staticfiles/;",
+		"alias /home/tinykeel/dj.example.com/current/staticfiles/;",
 	} {
 		if !strings.Contains(stdin, want) {
 			t.Errorf("python deploy inputs missing %q", want)
