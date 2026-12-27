@@ -16,7 +16,10 @@ REPO="abdielwilsn/tinykeel"
 BIN=/usr/local/bin/tinykeel
 DATA=/var/lib/tinykeel
 UNIT=/etc/systemd/system/tinykeel.service
+LEGACY_DATA=/var/lib/skiff              # TinyKeel was formerly called Skiff
+LEGACY_UNIT=/etc/systemd/system/skiff.service
 TMP="" # download dir, removed on exit (global so the EXIT trap can see it)
+MIGRATED="" # set when data was carried over from an old Skiff install
 
 say()  { printf '\033[1m==>\033[0m %s\n' "$*"; }
 fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
@@ -68,6 +71,7 @@ main() {
     say "Installing TinyKeel $new_version to $BIN"
     install -m 0755 "$TMP/tinykeel" "$BIN.new"
     mv -f "$BIN.new" "$BIN"
+    migrate_from_skiff
     install -d -m 0700 "$DATA"
 
     if [ ! -d /run/systemd/system ]; then
@@ -94,6 +98,15 @@ main() {
     sleep 1
 
     echo
+    if [ -n "$MIGRATED" ]; then
+        say "Migrated from Skiff to TinyKeel $new_version"
+        echo "Your sites, databases and login were carried over from the old Skiff panel."
+        echo "The previous data is kept at $LEGACY_DATA as a backup. Reload the panel in your browser."
+        local mfp
+        mfp="$("$BIN" tls-fingerprint --data "$DATA" 2>/dev/null || true)"
+        [ -n "$mfp" ] && echo "Panel HTTPS certificate SHA-256: $mfp"
+        exit 0
+    fi
     if [ -n "$old_version" ]; then
         say "Updated TinyKeel: $old_version -> $new_version"
         echo "Your sites, settings and login are unchanged. Reload the panel in your browser."
@@ -147,6 +160,39 @@ download() {
     say "Verifying checksum"
     (cd "$dir" && grep " $file\$" SHA256SUMS | sha256sum -c --quiet -) || fail "checksum mismatch for $file; not installing"
     mv "$dir/$file" "$dir/tinykeel"
+}
+
+# TinyKeel was formerly called Skiff. If this box still has the old Skiff panel,
+# carry its data (database, repos, logs, TLS certificate) over to TinyKeel's data
+# directory before the new service starts, so sites, databases and the admin login
+# survive the rename instead of the panel coming up as a fresh install. It runs
+# only when TinyKeel has no data of its own yet, so it never overwrites a real
+# TinyKeel install, and it leaves the old Skiff directory untouched as a backup.
+migrate_from_skiff() {
+    [ -f "$LEGACY_DATA/skiff.db" ] || return 0
+    [ -f "$DATA/tinykeel.db" ] && return 0
+
+    say "Found a previous Skiff install; migrating its data to TinyKeel"
+
+    # Stop the old panel so it frees the port and closes its database cleanly.
+    if [ -d /run/systemd/system ] && [ -f "$LEGACY_UNIT" ]; then
+        systemctl stop skiff 2>/dev/null || true
+        systemctl disable skiff >/dev/null 2>&1 || true
+    fi
+    pkill -x skiff 2>/dev/null || true
+    sleep 1
+
+    # Copy everything across, keeping $LEGACY_DATA as a backup, then rename the
+    # database file (and any WAL sidecars) to the name TinyKeel opens.
+    install -d -m 0700 "$DATA"
+    cp -a "$LEGACY_DATA/." "$DATA/"
+    if [ -f "$DATA/skiff.db" ]; then
+        mv -f "$DATA/skiff.db" "$DATA/tinykeel.db"
+        [ -f "$DATA/skiff.db-wal" ] && mv -f "$DATA/skiff.db-wal" "$DATA/tinykeel.db-wal"
+        [ -f "$DATA/skiff.db-shm" ] && mv -f "$DATA/skiff.db-shm" "$DATA/tinykeel.db-shm"
+    fi
+    MIGRATED=1
+    say "Migrated Skiff data into $DATA ($LEGACY_DATA kept as a backup)"
 }
 
 write_unit() {
