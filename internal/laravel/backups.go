@@ -178,6 +178,47 @@ gzip -6 -c "$COPY"' _ "$DB" > "$TMP"
 	return d.runSized(ctx, w, script, executor.Options{})
 }
 
+// ExportDatabase streams a complete SQL dump of a database to w, for a browser
+// download. Unlike a backup it saves nothing to disk and emits plain,
+// uncompressed SQL. The dump tool's own messages are redirected to a temp file
+// instead of w — the executor sends a script's stdout and stderr to the same
+// writer, so without this a warning would corrupt the .sql — leaving the stream
+// just SQL. On failure the script exits non-zero and w holds at most a partial
+// dump. MySQL and PostgreSQL use the same privileges and flags as a backup;
+// SQLite is read as the owning site user, so a symlink it planted isn't
+// followed as root.
+func (d *Deployer) ExportDatabase(ctx context.Context, w io.Writer, t DBTarget) error {
+	if err := t.check(); err != nil {
+		return err
+	}
+	var script string
+	switch t.Kind {
+	case "mysql":
+		script = fmt.Sprintf(`ERR="$(mktemp)"; trap 'rm -f "$ERR"' EXIT
+{
+    command -v mysqldump >/dev/null 2>&1 || { echo "MySQL isn't installed." >&2; exit 1; }
+    mysqldump --user=root --single-transaction --quick --routines --triggers --events --no-tablespaces --set-gtid-purged=OFF %s
+} 2>"$ERR"`, shell.Quote(t.Name))
+	case "postgres":
+		script = fmt.Sprintf(`ERR="$(mktemp)"; trap 'rm -f "$ERR"' EXIT
+cd /tmp
+{
+    command -v pg_dump >/dev/null 2>&1 || { echo "PostgreSQL isn't installed." >&2; exit 1; }
+    runuser -u postgres -- pg_dump --no-owner --no-privileges %s
+} 2>"$ERR"`, shell.Quote(t.Name))
+	case "sqlite":
+		path, _ := SQLitePath(t.Domain, t.Rel)
+		script = fmt.Sprintf(`ERR="$(mktemp)"; trap 'rm -f "$ERR"' EXIT
+{
+    command -v sqlite3 >/dev/null 2>&1 || { echo "The sqlite3 command isn't installed." >&2; exit 1; }
+    runuser -u %s -- sqlite3 -readonly %s '.dump'
+} 2>"$ERR"`, SiteUser, shell.Quote(path))
+	default:
+		return fmt.Errorf("unknown database engine %q", t.Kind)
+	}
+	return d.run(ctx, w, script, executor.Options{})
+}
+
 // SQLiteDatabases lists the non-empty shared SQLite databases of these sites,
 // as domain -> paths relative to shared/.
 func (d *Deployer) SQLiteDatabases(ctx context.Context, domains []string) (map[string][]string, error) {
