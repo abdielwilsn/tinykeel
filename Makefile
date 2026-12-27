@@ -8,10 +8,12 @@ GO_IMAGE := golang:1.26
 build:
 	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/tinykeel ./cmd/tinykeel
 
-# Static Linux binaries for servers.
+# Static Linux binaries for servers, plus the SHA256SUMS the installer verifies against.
+# When cutting a release, upload all of dist/ — both binaries AND SHA256SUMS — to the GitHub release.
 release:
 	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/tinykeel-linux-amd64 ./cmd/tinykeel
 	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/tinykeel-linux-arm64 ./cmd/tinykeel
+	cd dist && { command -v sha256sum >/dev/null 2>&1 && sha256sum tinykeel-linux-amd64 tinykeel-linux-arm64 || shasum -a 256 tinykeel-linux-amd64 tinykeel-linux-arm64; } > SHA256SUMS
 
 # Run the panel locally without touching your machine: commands are printed, not run.
 dev:
