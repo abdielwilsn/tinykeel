@@ -44,6 +44,7 @@
       {{end}}
       <a class="{{if eq $d.View "sql"}}active{{end}}" href="{{$d.Link "view" "sql"}}">SQL</a>
       <span class="spacer"></span>
+      <a class="btn small" href="/databases/browse/export-db?src={{$d.Src.ID}}" title="Download the whole database as a SQL dump">{{template "i-download"}} Export database</a>
       {{if and $d.Table (ne $d.View "sql")}}<a class="btn small" href="/databases/browse/export?src={{$d.Src.ID}}&amp;table={{$d.Table}}">{{template "i-download"}} Download CSV</a>{{end}}
     </nav>
 

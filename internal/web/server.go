@@ -292,6 +292,7 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /databases/browse", s.auth(s.browserPage))
 	m.HandleFunc("POST /databases/browse", s.auth(s.browserPage))
 	m.HandleFunc("GET /databases/browse/export", s.auth(s.exportTable))
+	m.HandleFunc("GET /databases/browse/export-db", s.auth(s.exportDatabase))
 	m.HandleFunc("POST /databases", s.auth(s.createDatabase))
 	m.HandleFunc("POST /services/{service}/install", s.auth(s.installService))
 	m.HandleFunc("POST /databases/{id}/retry", s.auth(s.retryDatabase))

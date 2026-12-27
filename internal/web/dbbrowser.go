@@ -326,3 +326,47 @@ func (s *Server) exportTable(w http.ResponseWriter, r *http.Request, _ store.Ses
 	}
 	cw.Flush()
 }
+
+// downloadOnFirstWrite turns the response into a file download the moment the
+// first byte is written. A dump that fails before producing any output leaves
+// Wrote false, so the handler can still answer with an HTTP error instead of a
+// half-sent download with a 200 status.
+type downloadOnFirstWrite struct {
+	w        http.ResponseWriter
+	filename string
+	ctype    string
+	Wrote    bool
+}
+
+func (d *downloadOnFirstWrite) Write(p []byte) (int, error) {
+	if !d.Wrote {
+		d.Wrote = true
+		d.w.Header().Set("Content-Type", d.ctype)
+		d.w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, d.filename))
+	}
+	return d.w.Write(p)
+}
+
+// exportDatabase downloads a whole database as a single SQL dump (mysqldump /
+// pg_dump / sqlite3 .dump), streamed so even a large database doesn't buffer
+// in memory.
+func (s *Server) exportDatabase(w http.ResponseWriter, r *http.Request, sess store.Session) {
+	src, err := s.sourceOf(r.URL.Query().Get("src"))
+	if err != nil || s.cfg.DryRun {
+		http.Error(w, "unknown database", http.StatusNotFound)
+		return
+	}
+	slog.Info("database browser: export database", "db", src.ID, "user", sess.Username)
+	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Minute)
+	defer cancel()
+	name := strings.NewReplacer("/", "_", ":", "_").Replace(src.Label)
+	dw := &downloadOnFirstWrite{w: w, filename: name + ".sql", ctype: "application/sql; charset=utf-8"}
+	if err := s.deployer.ExportDatabase(ctx, dw, targetOf(src)); err != nil {
+		if !dw.Wrote {
+			http.Error(w, "Couldn't export the database. Make sure it exists and its engine is running.", http.StatusInternalServerError)
+		}
+		// Once bytes are flowing the status is already 200; the client sees a
+		// truncated file. Nothing more we can do here.
+		return
+	}
+}

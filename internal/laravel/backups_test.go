@@ -13,6 +13,51 @@ import (
 var testS3 = S3{Endpoint: "https://s3.us-east-1.amazonaws.com", Region: "us-east-1", Bucket: "my-backups",
 	Prefix: "tinykeel", AccessKey: "AKIAEXAMPLEKEY", SecretKey: "example/Secret+Value="}
 
+func TestExportDatabaseScripts(t *testing.T) {
+	rec := &recorder{}
+	d := &Deployer{Exec: rec}
+	ctx := context.Background()
+
+	if err := d.ExportDatabase(ctx, &bytes.Buffer{}, DBTarget{Kind: "mysql", Name: "app", User: "app"}); err != nil {
+		t.Fatalf("ExportDatabase mysql: %v", err)
+	}
+	// Dump goes to stdout (no backup-file machinery), the tool's stderr to a
+	// temp file so it can't corrupt the SQL stream.
+	if s := rec.scripts[len(rec.scripts)-1]; !strings.Contains(s, "mysqldump --user=root --single-transaction") || !strings.Contains(s, `} 2>"$ERR"`) || strings.Contains(s, "gzip") || strings.Contains(s, `mv -f`) {
+		t.Errorf("mysql export script:\n%s", s)
+	}
+
+	if err := d.ExportDatabase(ctx, &bytes.Buffer{}, DBTarget{Kind: "postgres", Name: "app", User: "app"}); err != nil {
+		t.Fatalf("ExportDatabase postgres: %v", err)
+	}
+	if s := rec.scripts[len(rec.scripts)-1]; !strings.Contains(s, "runuser -u postgres -- pg_dump --no-owner --no-privileges") || !strings.Contains(s, `} 2>"$ERR"`) {
+		t.Errorf("postgres export script:\n%s", s)
+	}
+
+	if err := d.ExportDatabase(ctx, &bytes.Buffer{}, DBTarget{Kind: "sqlite", Domain: "a.example.com", Rel: "db.sqlite3"}); err != nil {
+		t.Fatalf("ExportDatabase sqlite: %v", err)
+	}
+	if s := rec.scripts[len(rec.scripts)-1]; !strings.Contains(s, "sqlite3 -readonly") || !strings.Contains(s, "'.dump'") {
+		t.Errorf("sqlite export script:\n%s", s)
+	}
+
+	// Invalid targets are rejected before any script runs.
+	before := len(rec.scripts)
+	for _, bad := range []DBTarget{
+		{Kind: "mysql", Name: "app; drop", User: "app"},
+		{Kind: "postgres", Name: "app", User: ""},
+		{Kind: "sqlite", Domain: "a.example.com", Rel: "../../etc/shadow"},
+		{Kind: "mongo", Name: "app", User: "app"},
+	} {
+		if err := d.ExportDatabase(ctx, &bytes.Buffer{}, bad); err == nil {
+			t.Errorf("ExportDatabase accepted %+v", bad)
+		}
+	}
+	if len(rec.scripts) != before {
+		t.Error("a rejected export still ran a script")
+	}
+}
+
 func TestBackupFilePaths(t *testing.T) {
 	good := "/var/backups/tinykeel/mysql-app_example_com/20261123-030000-scheduled.sql.gz"
 	if !ValidBackupFile(good) || !ValidBackupFile("/var/backups/tinykeel/sqlite-a.example.com-db.sqlite3/20261123-030000-deploy.sqlite.gz") {
