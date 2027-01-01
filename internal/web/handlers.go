@@ -70,7 +70,7 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request, sess store.Se
 	}
 	d.BackupsOff = !s.backupSettings().Enabled
 	d.Checklist, d.ChecklistDone = s.checklist(all)
-	s.render(w, r, "dashboard", http.StatusOK, pageFor(sess, "Sites", "sites", d))
+	s.render(w, r, "dashboard", http.StatusOK, pageFor(sess, "Projects", "sites", d))
 }
 
 func (s *Server) provision(w http.ResponseWriter, r *http.Request, _ store.Session) {

@@ -1,0 +1,27 @@
+{{define "content"}}
+{{with .Data}}
+<section class="cs">
+  <div class="cs-hero">
+    {{if eq .Icon "layers"}}{{template "i-layers"}}
+    {{else if eq .Icon "chart"}}{{template "i-chart"}}
+    {{else if eq .Icon "gauge"}}{{template "i-gauge"}}
+    {{else if eq .Icon "globe"}}{{template "i-globe-lg"}}
+    {{else if eq .Icon "bug"}}{{template "i-bug"}}
+    {{else if eq .Icon "chat"}}{{template "i-chat"}}
+    {{else if eq .Icon "db"}}{{template "i-db"}}
+    {{else if eq .Icon "cloud"}}{{template "i-cloud"}}
+    {{else if eq .Icon "lock"}}{{template "i-lock"}}
+    {{else}}{{template "i-clock"}}{{end}}
+  </div>
+  <div class="cs-badge">{{template "i-clock"}} Coming soon</div>
+  <h1 class="cs-title">{{.Heading}}</h1>
+  <p class="cs-lead">{{.Lead}}</p>
+  {{if .Points}}
+  <ul class="cs-points">
+    {{range .Points}}<li>{{template "i-check"}}<span>{{.}}</span></li>{{end}}
+  </ul>
+  {{end}}
+  <p class="cs-note subtle small">This section is on the roadmap. We'll switch it on right here when it ships.</p>
+</section>
+{{end}}
+{{end}}

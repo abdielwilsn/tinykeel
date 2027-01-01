@@ -335,6 +335,11 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /github/connect", s.auth(s.githubConnect))
 	m.HandleFunc("GET /github/callback", s.auth(s.githubCallback))
 	m.HandleFunc("POST /github/disconnect", s.auth(s.githubDisconnect))
+
+	// Roadmap sections (see comingsoon.go): listed in the sidebar with a "Soon"
+	// badge and backed by a placeholder page until the real feature ships.
+	s.registerComingSoon(m)
+
 	s.mux = m
 }
 

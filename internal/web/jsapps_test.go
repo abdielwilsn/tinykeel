@@ -84,7 +84,7 @@ func TestCreateSitesOfEveryKind(t *testing.T) {
 			w := httptest.NewRecorder()
 			pg.h(w, r, store.Session{Username: "admin"})
 			body := w.Body.String()
-			if w.Code != 200 || !strings.Contains(body, `class="sb-link active" href="`+pg.active) || !strings.Contains(body, pg.want) || !strings.Contains(body, "All sites") {
+			if w.Code != 200 || !strings.Contains(body, `class="sb-link active" href="`+pg.active) || !strings.Contains(body, pg.want) || !strings.Contains(body, "All projects") {
 				t.Errorf("%s %s: code %d, active link or %q missing", x.Domain, pg.active, w.Code, pg.want)
 			}
 		}
